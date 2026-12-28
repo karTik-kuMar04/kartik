@@ -74,14 +74,19 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         return {
             draw(p: Pose, w: number, h: number, moving: boolean) {
                 // Keep the HTML and controls at native resolution throughout travel.
-                const pixels = moving ? 600000 : 3000000;
+                const compact = moving && Math.min(w,h) <= 540;
+                const pixels = compact ? 200000 : moving ? 600000 : 3000000;
                 const dpr = Math.min(window.devicePixelRatio, p.portrait ? 1.25 : 1.5, Math.sqrt(pixels/(w*h)));
                 const width = Math.round(w*dpr), height = Math.round(h*dpr);
-                if (canvas.width !== width || canvas.height !== height) {
+                // Avoid reallocating both buffers as mobile browser bars slide.
+                // The projection still follows the actual CSS viewport.
+                const resizingBars = compact && Math.abs(canvas.width-width) < width*.09 &&
+                    Math.abs(canvas.height-height) < height*.09;
+                if (!resizingBars && (canvas.width !== width || canvas.height !== height)) {
                     canvas.width = width;
                     canvas.height = height;
                 }
-                gl.viewport(0, 0, width, height);
+                gl.viewport(0, 0, canvas.width, canvas.height);
                 gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
                 gl.uniform2f(origin, 2*p.x/w-1, 1-2*p.y/h);
                 gl.uniform2f(scale, 2*p.scale/w, 2*p.scale/h);
@@ -89,6 +94,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
                 die.update(p);
                 for (const part of die.parts) {
                     const { mesh, geometry } = part;
+                    if (compact && part.fine && p.scale < 100) continue;
                     if (!mesh.visible || !mesh.parent?.visible) continue;
                     gl.uniformMatrix4fv(model, false, mesh.matrixWorld.elements);
                     gl.uniformMatrix3fv(normal, false, matrix.getNormalMatrix(mesh.matrixWorld).elements);

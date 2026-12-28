@@ -99,7 +99,7 @@
 @media (max-aspect-ratio: 93/100) {
     .work::after { background: linear-gradient(transparent 57%,#140504e8 71%,#130604); }
     .intro { width: calc(100% - 2 * var(--gutter)); top: 11%; }
-    .intro h2 { font-size: min(17vw,8.3svh); margin: 1.6svh 0 .9svh -.05em; }
+    .intro h2 { -webkit-text-stroke: .007em currentColor; font-size: min(17vw,8.3svh); margin: 1.6svh 0 .9svh -.05em; }
     .list { width: calc(100% - 2 * var(--gutter)); bottom: 12%; }
     .rack button { height: 17%; padding-top: calc(3.06svh - .7em); }
 }

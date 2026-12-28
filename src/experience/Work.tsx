@@ -39,7 +39,7 @@ export function Work({ selected, select, active, reduced, index, back, play, ins
             </div>
             <div className={s.rack} role="group" aria-label="Slide or select a die">
                 {work.map(({ title }, i) => (
-                    <button key={title} data-die={i} aria-pressed={i === selected} aria-label={"Die " + (i+1) + ", " + title}
+                    <button key={title} data-die={i} aria-pressed={i === selected} aria-label={"Die 0" + (i+1) + ", " + title}
                         onClick={event => { if (event.detail === 0) select(i); }}>
                         <span>0{i+1}</span>
                     </button>

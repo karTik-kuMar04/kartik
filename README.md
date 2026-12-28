@@ -8,7 +8,7 @@ The journey runs from Cover through Release, Anatomy, Tools, Work and Play to Co
 
 ## Approved Work and Contact content
 
-The following copy matches the [approved records](src/data/content.ts). Each proof includes the description and links. Expand **Stack and engineering** for the technical notes. Quick view lists the projects in this order.
+The following copy matches the [approved records](src/data/content.ts). Each proof includes its description and live demo. InkVerse and Ancient India also link to their public repositories. Expand **Stack and engineering** for the technical notes. Quick view lists the projects in this order.
 
 ### 01 · ToxinFree AI · January 2026
 
@@ -22,7 +22,7 @@ I built a two-tier MongoDB cache to avoid repeated AI calls for products and ing
 - Barcode-level and ingredient-level caching.
 - Zod validation, rate limiting and security headers.
 
-[Live demo](https://toxin-free.vercel.app) · [GitHub](https://github.com/karTik-kuMar04/ToxinFree)
+[Live demo](https://toxin-free.vercel.app)
 
 ### 02 · InkVerse · December 2025
 
@@ -79,11 +79,13 @@ Open the [local cover](http://127.0.0.1:3148/#cover) after starting the server. 
 
 ## Verification and remaining limits
 
+Review the [pre-launch checklist](docs/PRE_LAUNCH.md) before considering deployment. Frontend approval is complete. The launch decision remains open.
+
 The final content review (local `docs/review/content/README.md`) records a passing production build, type check, lint and 27 tests. The 13-viewport sweep covered 320×568 through 1920×1080. Four layouts were checked against the approved project copy, technical notes and link targets. The local server returned the original résumé byte for byte. Keyboard navigation, touch emulation, reduced motion, WebGL fallback and recovery, replay and both walkthroughs were checked.
 
-The Phase 7 performance measurements (local `docs/review/optimized/README.md`) predate the content update. Startup JavaScript fell from 306 KB to 177 KB in that build. Transfer size and frame timings were not remeasured for the final content.
+The pre-launch findings (local `docs/review/prelaunch/README.md`) cover the Android touch changes, updated link checks, accessibility scan and current performance measurements. These changes await review. The Phase 7 measurements (local `docs/review/optimized/README.md`) are historical.
 
-- **External destinations.** The demo, repository and profile URLs match the supplied addresses. Their availability and public access were not independently tested. The email link was checked without sending mail.
+- **External destinations.** Signed-out checks reached all three demos, both listed repositories and the GitHub profile. ToxinFree AI is demo-only by request. LinkedIn presented a sign-in wall. No email was sent.
 - **Devices and accessibility.** Phone testing used Chromium touch emulation. Physical phones and speakers, trackpad gestures, screen readers, Safari and Firefox remain unverified.
 - **Performance.** Sustained 60 fps, real-user Core Web Vitals and long-session memory stability remain unverified. Headless Chrome reported inconsistent Pin toggle latency. Confirm visual response on a physical display. The report includes the measured event times and a screenshot.
 - **Repeat checks.** With the local production server running, Chrome installed and Playwright available to Node, run `node scripts/profile.cjs`. Playwright is an external test prerequisite. The script checks transfer budgets and repeats Play to Contact three times per viewport.

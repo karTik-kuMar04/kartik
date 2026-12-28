@@ -74,7 +74,7 @@ export function Inspector(props: Props) {
                         <p>{project.approach}</p>
                         <div className={s.sources}>
                             <a href={project.demo} target="_blank" rel="noopener noreferrer">Live demo <Arrow diagonal/></a>
-                            <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub <Arrow diagonal/></a>
+                            {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub <Arrow diagonal/></a>}
                         </div>
                         <details className={s.engineering}>
                             <summary>Stack and engineering</summary>

@@ -17,8 +17,9 @@ test("Work is available on both paths, with all three approved projects", () => 
     assert.deepEqual(work.map(x => new URL(x.demo).hostname), [
         "toxin-free.vercel.app", "inkverse-v2.vercel.app", "ancient-india-gamma.vercel.app"
     ]);
-    assert.deepEqual(work.map(x => x.github), ["ToxinFree", "E-COMMERCE", "Project"]
-        .map(repo => "https://github.com/karTik-kuMar04/" + repo));
+    assert.deepEqual(work.map(x => x.github), [
+        null, "https://github.com/karTik-kuMar04/E-COMMERCE", "https://github.com/karTik-kuMar04/Project"
+    ]);
     assert.ok(work.every(x => x.summary && x.approach && x.stack.length && x.details.length));
 });
 

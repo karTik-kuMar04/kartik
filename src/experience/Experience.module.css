@@ -247,6 +247,7 @@
     .cover { top: 10.6%; width: 87.6vw; height: 80%; }
     .role { font-size: clamp(1rem,4.4vw,1.5rem); padding: 0; border: none; }
     .cover h1 { font-size: min(22.5vw,10.6svh); margin-top: 1.1svh; line-height: .925; }
+    .cover h1, .anatomy h2 { -webkit-text-stroke: .007em currentColor; }
     .cover h1 i { margin-left: .54em; }
     .pull { top:auto; bottom: 0; }
     .hint { display:none; }
@@ -566,4 +567,12 @@
 @media (max-width: 355px) {
     .chapter { gap: .7em; }
     .chapter svg { width: 4.7em; }
+}
+
+@media (max-aspect-ratio: 93/100) {
+    .stamp {
+        color: var(--cream);
+        text-shadow: 0 2px 2px #721405, 0 5px 16px #5c0f0570;
+        -webkit-text-stroke: .006em currentColor;
+    }
 }

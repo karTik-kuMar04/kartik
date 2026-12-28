@@ -23,6 +23,20 @@ export function chapterAt(progress: number, continuous: boolean): Chapter {
     return progress < .66 ? release : anatomy;
 }
 
+// Let native touch momentum finish first. Bias a deliberate swipe toward
+// the next readable stop, while keeping the separate opening half-step.
+export function touchLanding(start: number, end: number): Chapter | undefined {
+    if (end < .75) {
+        const target = chapterAt(end, true);
+        return Math.abs(target.progress-end) > .04 ? target : undefined;
+    }
+    const nearest = Math.round(end);
+    if (Math.abs(nearest-end) <= .04) return;
+    const bias = Math.sign(end-start)*.25;
+    const stop = Math.max(1, Math.min(extent, Math.round(end+bias)));
+    return chapters.find(item => item.progress === stop);
+}
+
 export function destination(hash: string, continuous: boolean): Chapter | undefined {
     const chapter = chapters.find(item => "#" + item.id === hash);
     return chapter === release && !continuous ? anatomy : chapter;
