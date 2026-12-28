@@ -14,7 +14,7 @@ Use one copy per candidate. Tick a box only after checking the result. For each 
 
 The local candidate passed type checking, lint, 28 automated tests and a production build. Chromium covered 13 viewport sizes from 320×568 to 1920×1080. The phone runs used touch emulation.
 
-The branch passes type checking and lint. Its existing suite passes 26 of 27 tests. The Work test still expects a private ToxinFree repository URL. The approved demo-only entry uses `null`. The corrected assertion and the new touch test remain local.
+The branch passes type checking, lint and all 27 tests. The Work test checks that ToxinFree AI has a live demo and no repository link. The additional touch test remains local.
 
 - [ ] In a clean checkout with Node 24, run the following commands. Record the commit and any warnings. Confirm all checks pass.
 - [x] Open the [local site](http://127.0.0.1:3148/). Check the console for runtime and hydration errors and the Network panel for missing assets. Confirm no audio loads before opt-in.
