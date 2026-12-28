@@ -163,7 +163,7 @@ export function Experience() {
                 <div className={s.plates} inert={!open && !reduced} role="group" aria-label="Inspect a layer">
                     {layers.map(({title}, i) =>
                         <button key={title} data-part={i} data-seen={inspected.includes(i)}
-                            className={s.part} aria-pressed={i === layer} aria-label={title + (inspected.includes(i) ? ", inspected" : "")}
+                            className={s.part} aria-pressed={i === layer} aria-label={"0" + (i+1) + " " + title + (inspected.includes(i) ? ", inspected" : "")}
                             onClick={() => selectLayer(i)}>
                             <span>0{i+1} <b>{title}</b></span>
                         </button>

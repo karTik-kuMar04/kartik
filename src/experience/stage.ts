@@ -1,6 +1,6 @@
 import { clamp, closingFrame, ease, pressTravel, mix, motion, pose, project, proofLayout, segment, type SceneInput } from "../die/pose";
 import type { createRenderer } from "../die/renderer";
-import { anatomy, chapterAt, contact, cover, destination, exhibition, extent, play, release, tools, type Chapter } from "./journey";
+import { anatomy, chapterAt, contact, cover, destination, exhibition, extent, play, release, tools, touchLanding, type Chapter } from "./journey";
 import { crossing, type Cue } from "./sound";
 import { navigation } from "./navigation";
 
@@ -8,7 +8,7 @@ type Settings = { reduced: boolean; guide: boolean; layer: number; station: numb
 type Renderer = Awaited<ReturnType<typeof createRenderer>>;
 export type Stage = ReturnType<typeof mountStage>;
 
-type Travel = { from: number; target: Chapter; start: number; duration: number; replay: boolean };
+type Travel = { from: number; target: Chapter; start: number; duration: number; replay: boolean; settling?: boolean };
 
 export function mountStage(track: HTMLElement, initial: Settings,
     onChapter: (chapter: Chapter, continuous: boolean) => void, playCue: (cue: Cue) => void) {
@@ -44,6 +44,9 @@ export function mountStage(track: HTMLElement, initial: Settings,
     let movingUntil = 0;
     let direction = 0;
     let settleTimer = 0;
+    let fingerDown = false;
+    let swipeStart: number | undefined;
+    let landingTimer = 0;
     let point = { x: 0, y: 0 };
     let targetX = 0;
     let targetY = 0;
@@ -96,7 +99,29 @@ export function mountStage(track: HTMLElement, initial: Settings,
         else cancel();
     });
 
+    function clearLanding() {
+        clearTimeout(landingTimer);
+        swipeStart = undefined;
+    }
+    function scheduleLanding() {
+        if (fingerDown || swipeStart === undefined) return;
+        clearTimeout(landingTimer);
+        landingTimer = window.setTimeout(() => {
+            const start = swipeStart;
+            clearLanding();
+            if (start === undefined || options.reduced || !renderer || journey || document.hidden ||
+                stage.querySelector("dialog[open]") || (window.visualViewport?.scale ?? 1) !== 1) return;
+            const from = progress();
+            if (Math.abs(start-from) < .005) return;
+            const target = touchLanding(start, from);
+            if (!target) return;
+            // No history entry, synthetic focus or click sound for a native swipe.
+            journey = { from, target, start: performance.now(), duration: 280, replay: false, settling: true };
+            invalidate();
+        }, 125);
+    }
     function travel(target: Chapter, instant = false, replay = false) {
+        clearLanding();
         const from = progress();
         const distance = Math.abs(target.progress - from);
         const shortcut = target === contact && from < play.progress-.5;
@@ -201,7 +226,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         const { width: w, height: h } = input;
         if (!w || !h) return;
         if (journey) {
-            const { from, target, duration, start, replay } = journey;
+            const { from, target, duration, start, replay, settling } = journey;
             const t = duration ? clamp((now-start)/duration) : 1;
             const press = (target === contact || target === play) && Math.abs(target.progress-from-1) < .003;
             window.scrollTo({ top: range*mix(from,target.progress,press ? pressTravel(t) : ease(t)), behavior: "instant" });
@@ -210,7 +235,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
             else {
                 journey = null;
                 pull = 0;
-                focusFrame = requestAnimationFrame(() => { if (!signal.aborted) focusTarget(target); });
+                if (!settling) focusFrame = requestAnimationFrame(() => { if (!signal.aborted) focusTarget(target); });
             }
         }
         const raw = progress();
@@ -309,14 +334,18 @@ export function mountStage(track: HTMLElement, initial: Settings,
         state("macro", hidePin);
         const css = stage.style;
         css.setProperty("--progress", String(options.reduced ? 0 : raw/extent));
-        css.setProperty("--cover", String(1-segment(p,.14,.30)));
+        css.setProperty("--cover", String(1-segment(p,r.portrait ? .21 : .14,.30)));
         css.setProperty("--inside", String(segment(p,.64,.81)*(1-segment(p,1.08,1.34))));
         css.setProperty("--blue", String(segment(p,1.13,1.73)));
         css.setProperty("--plan", String(segment(p,1.56,1.85)*(1-segment(p,2.03,2.24))));
         css.setProperty("--trace", String(segment(p,1.48,1.97)*(1-segment(p,2,2.22))));
         css.setProperty("--vermilion", String(segment(p,2.39,2.51)));
-        css.setProperty("--stamp", String(segment(p,2.34,2.43)*(1-segment(p,2.54,2.65))));
-        css.setProperty("--proof", String(segment(p,2.72,2.94)*(1-segment(p,3.02,3.16))));
+        const stamp = r.portrait ? segment(p,2.29,2.4)*(1-segment(p,2.61,2.75))
+            : segment(p,2.34,2.43)*(1-segment(p,2.54,2.65));
+        css.setProperty("--stamp", String(stamp));
+        const proof = r.portrait ? segment(p,2.77,2.86)*(1-segment(p,3.08,3.14))
+            : segment(p,2.72,2.94)*(1-segment(p,3.02,3.16));
+        css.setProperty("--proof", String(proof));
         css.setProperty("--table", String(segment(p,3.08,3.44)));
         css.setProperty("--feed", String(segment(p,3.15,3.53)));
         const leave = 1-segment(p,4.01,4.15);
@@ -344,7 +373,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         css.setProperty("--station", String(input.station));
         css.setProperty("--copy-in", (1-segment(p,1.5,1.91))*-36+"px");
         css.setProperty("--night", String(segment(p,.14,.63)));
-        css.setProperty("--exit", -segment(p,0,.42)*54+"px");
+        css.setProperty("--exit", -segment(p,r.portrait ? .15 : 0,.42)*54+"px");
         css.setProperty("--entry", (1-segment(p,.57,.98))*37+"px");
         css.setProperty("--leader", String((1-segment(p,.01,.14))*(1-input.pull)));
         if (p < .5 || flying) {
@@ -490,16 +519,38 @@ export function mountStage(track: HTMLElement, initial: Settings,
     window.addEventListener("resize",resize,{ signal });
     window.addEventListener("scroll", () => {
         wake();
-        if (!journey) route.settle();
+        if (!journey) {
+            route.settle();
+            scheduleLanding();
+        }
     }, { passive: true, signal });
     function scrollGesture() {
         if (!stage.querySelector("dialog[open]")) userScrollUntil = performance.now() + 380;
         cancel();
     }
+    window.addEventListener("touchstart", event => {
+        clearLanding();
+        cancel();
+        fingerDown = true;
+        if (event.touches.length === 1 && !options.reduced && !stage.querySelector("dialog[open]")) {
+            swipeStart = progress();
+        }
+    }, { passive: true, signal });
     window.addEventListener("touchmove",scrollGesture,{ passive: true, signal });
-    window.addEventListener("wheel",scrollGesture,{ passive: true, signal });
-    window.addEventListener("touchstart",cancel,{ passive: true, signal });
+    window.addEventListener("touchend", event => {
+        fingerDown = event.touches.length > 0;
+        scheduleLanding();
+    }, { passive: true, signal });
+    window.addEventListener("touchcancel", () => {
+        fingerDown = false;
+        clearLanding();
+    }, { passive: true, signal });
+    window.addEventListener("wheel", () => {
+        clearLanding();
+        scrollGesture();
+    }, { passive: true, signal });
     window.addEventListener("keydown",e => {
+        clearLanding();
         if (stage.querySelector("dialog[open]") || e.target instanceof HTMLSelectElement) return;
         if (["Tab","Home","End","PageDown","PageUp","ArrowUp","ArrowDown"," "].includes(e.key)) scrollGesture();
         if (e.key === "Escape" && sliding) {
@@ -541,6 +592,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         },
         destroy() {
             stopPeel();
+            clearLanding();
             listeners.abort();
             observer.disconnect();
             cancelAnimationFrame(frame);

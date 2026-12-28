@@ -7,10 +7,10 @@ const [red, dark, metal, inset] = [1,2,3,4];
 
 export function makeDie() {
     const root = new Group();
-    const parts: { mesh: Group, geometry: number, kind: number }[] = [];
+    const parts: { mesh: Group, geometry: number, kind: number, fine: boolean }[] = [];
     function fit(parent: Group, geometry: number, kind: number, x: number, y: number, z: number) {
         const mesh = new Group();
-        parts.push({ mesh, geometry, kind });
+        parts.push({ mesh, geometry, kind, fine: geometry === washer || geometry === ring });
         mesh.position.set(x,y,z);
         parent.add(mesh);
         return mesh;

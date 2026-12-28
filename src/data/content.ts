@@ -29,7 +29,7 @@ export const work = [
             "Zod validation, rate limiting and security headers."
         ],
         demo: "https://toxin-free.vercel.app",
-        github: "https://github.com/karTik-kuMar04/ToxinFree"
+        github: null
     },
     {
         title: "InkVerse",
