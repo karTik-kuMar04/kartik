@@ -79,6 +79,8 @@ Open the [local cover](http://127.0.0.1:3148/#cover) after starting the server. 
 
 ## Verification and remaining limits
 
+Review the [pre-launch checklist](docs/PRE_LAUNCH.md) before considering deployment. Frontend approval is complete. The launch decision remains open.
+
 The final content review (local `docs/review/content/README.md`) records a passing production build, type check, lint and 27 tests. The 13-viewport sweep covered 320×568 through 1920×1080. Four layouts were checked against the approved project copy, technical notes and link targets. The local server returned the original résumé byte for byte. Keyboard navigation, touch emulation, reduced motion, WebGL fallback and recovery, replay and both walkthroughs were checked.
 
 The Phase 7 performance measurements (local `docs/review/optimized/README.md`) predate the content update. Startup JavaScript fell from 306 KB to 177 KB in that build. Transfer size and frame timings were not remeasured for the final content.
