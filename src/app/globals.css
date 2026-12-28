@@ -1,0 +1,48 @@
+@font-face {
+    font-family: Bodoni;
+    src: url(/fonts/bodoni.woff2) format("woff2");
+    font-display: swap;
+}
+@font-face {
+    font-family: Bodoni;
+    src: url(/fonts/bodoni-italic.woff2) format("woff2");
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: Plex;
+    src: url(/fonts/plex.woff2) format("woff2");
+    font-display: swap;
+}
+:root {
+    --paper: #e7d4c1;
+    --ink: #191612;
+    --metal: #b9b2a9;
+    --red: #bd2612;
+    --cream: #fff4e4;
+    --dark: #0b0908;
+    --accent: #ff765b;
+    --title: Bodoni, "Bodoni 72", Georgia, serif;
+    --mono: Plex, monospace;
+    --response: 180ms cubic-bezier(.18,.74,.24,1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.4 Arial, sans-serif; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+a { text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+h1, h2, p { margin: 0; font-weight: normal; }
+svg { display: block; flex-shrink: 0; }
+::selection { color: var(--cream); background: var(--red); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+:root {
+    --vermilion-paper: radial-gradient(ellipse at 24% 35%, #c2240e, #ad1a09 52%, #7b0e03);
+    --blueprint: radial-gradient(ellipse at 66% 44%, #20519c 0%, #123b81 47%, #082961 100%);
+    --draft-grid: linear-gradient(#daeaff13 1px, transparent 1px),
+        linear-gradient(90deg, #daeaff13 1px, transparent 1px);
+    --grid-spacing: clamp(20px,2.15vw,40px);
+}

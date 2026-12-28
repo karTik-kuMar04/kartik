@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+
+.local/sound/
+
+# Local review captures, prototype studies and repository backups
+/docs/review/
+/docs/prototype/
+/.local/repo-backups/

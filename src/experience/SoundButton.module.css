@@ -1,0 +1,24 @@
+.sound {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65em;
+    height: 44px;
+    min-width: 44px;
+    white-space: nowrap;
+    letter-spacing: inherit;
+    text-transform: uppercase;
+    transition: color var(--response);
+}
+.sound svg { width: 1.65em; }
+.sound:active svg { scale: .91; }
+.sound[aria-pressed=true] span { text-decoration: underline; text-underline-offset: .35em; }
+.sound[data-sound=loading] { opacity: .72; }
+@media (max-width: 580px) {
+    .sound span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .sound svg { width: 22px; }
+}
+.sound[data-sound=unavailable] svg { outline: 1px dashed; outline-offset: 3px; }
+@media (min-width: 581px) and (max-width: 1080px) {
+    .sound[data-sound=resume] span { font-size: .88em; }
+}
