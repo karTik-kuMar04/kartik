@@ -1,4 +1,5 @@
 import { Matrix3 } from "three/src/math/Matrix3.js";
+import { quality, qualityMonitor, startingTier } from "./quality";
 import { makeDie } from "./build";
 import type { Pose } from "./pose";
 import { vertex, fragment } from "./studio";
@@ -8,6 +9,13 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         alpha: true, antialias: true, powerPreference: "low-power"
     });
     if (!gl) return null;
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    const monitor = qualityMonitor(startingTier({
+        touch: matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0,
+        cores: navigator.hardwareConcurrency,
+        memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+        gpu: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : undefined
+    }));
     const response = await fetch("/die.bin", { signal });
     if (!response.ok || !response.body) return null;
     const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -72,11 +80,13 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         const die = makeDie();
         const matrix = new Matrix3();
         return {
+            monitor,
             draw(p: Pose, w: number, h: number, moving: boolean) {
                 // Keep the HTML and controls at native resolution throughout travel.
                 const compact = moving && Math.min(w,h) <= 540;
-                const pixels = compact ? 200000 : moving ? 600000 : 3000000;
-                const dpr = Math.min(window.devicePixelRatio, p.portrait ? 1.25 : 1.5, Math.sqrt(pixels/(w*h)));
+                const settings = quality[monitor.tier];
+                const pixels = compact ? settings.compact : moving ? settings.moving : settings.still;
+                const dpr = Math.min(window.devicePixelRatio, settings.dpr, p.portrait ? 1.25 : 1.5, Math.sqrt(pixels/(w*h)));
                 const width = Math.round(w*dpr), height = Math.round(h*dpr);
                 // Avoid reallocating both buffers as mobile browser bars slide.
                 // The projection still follows the actual CSS viewport.
@@ -94,7 +104,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
                 die.update(p);
                 for (const part of die.parts) {
                     const { mesh, geometry } = part;
-                    if (compact && part.fine && p.scale < 100) continue;
+                    if (part.fine && moving && (compact || monitor.tier !== "high") && p.scale < settings.fineScale) continue;
                     if (!mesh.visible || !mesh.parent?.visible) continue;
                     gl.uniformMatrix4fv(model, false, mesh.matrixWorld.elements);
                     gl.uniformMatrix3fv(normal, false, matrix.getNormalMatrix(mesh.matrixWorld).elements);

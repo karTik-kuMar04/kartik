@@ -470,6 +470,11 @@ export function mountStage(track: HTMLElement, initial: Settings,
             still.style.width = still.style.height = side+"px";
             still.style.transform = "translate("+(x-side/2)+"px,"+(y-side/2)+"px)";
         }
+        if (renderer && !options.reduced) {
+            const monitor = renderer.monitor;
+            monitor.sample(now, elapsed, live && !document.hidden && (delta !== 0 || !!journey));
+            if (track.dataset.quality !== monitor.tier) track.dataset.quality = monitor.tier;
+        }
         if (renderer && !options.reduced && (p < 3.93 || flying || !live)) {
             try {
                 const travelling = compactScreen
@@ -616,7 +621,13 @@ export function mountStage(track: HTMLElement, initial: Settings,
             seek(cover);
         }
     }, { signal });
-    document.addEventListener("visibilitychange",invalidate,{ signal });
+    document.addEventListener("visibilitychange", () => {
+        renderer?.monitor.reset();
+        if (document.hidden) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+        } else invalidate();
+    }, { signal });
     canvas.addEventListener("webglcontextlost",event => { event.preventDefault(); fallback(); },{ signal });
     canvas.addEventListener("webglcontextrestored",boot,{ signal });
     const observer = new ResizeObserver(resize);
@@ -635,6 +646,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         seek, replay, restart, cancel,
         update(settings: Settings) {
             const resume = options.reduced && !settings.reduced;
+            if (options.reduced !== settings.reduced) renderer?.monitor.reset();
             options = settings;
             if (settings.reduced && peel) stopPeel();
             if (resume) void boot();
