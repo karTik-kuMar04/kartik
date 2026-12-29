@@ -20,19 +20,26 @@
 .play button:enabled:hover { color: var(--accent); }
 .paper {
     position: absolute;
-    left: var(--proof-x);
-    top: var(--proof-y);
+    left: var(--sheet-left);
+    top: var(--sheet-top);
     width: var(--sheet-width);
     aspect-ratio: 52/60;
-    transform: translate(-50%,calc(-50% + (1 - var(--feed)) * 75%)) rotate(var(--proof-rotation)) scale(var(--proof-scale));
+    transform: translate(calc(var(--proof-x) - var(--sheet-left) - 50%),calc(var(--proof-y) - var(--sheet-top) - 50% + (1 - var(--feed)) * 75%)) rotate(var(--proof-rotation)) scale(var(--proof-scale));
     color: var(--ink);
     container-type: inline-size;
     isolation: isolate;
 }
+/* Anchor the stock at the origin. Grow its paint area without stretching
+   the grain, shadow or the loupe's coordinate system. */
+.paper::before, .paper::after {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(100% - 2 * var(--expand-x));
+    height: calc(100% - 2 * var(--expand-y));
+    transform: translate(var(--expand-x),var(--expand-y));
+}
 .paper::before {
     content: "";
-    position: absolute;
-    inset: var(--expand-y) var(--expand-x);
     z-index: -1;
     background: linear-gradient(108deg,#f6e8d6,#fff3df 43%,#dfcbb3);
     box-shadow: 0 2px 1px #b49777, 3px 6px 7px #10080066, 22px 28px 52px #050402a8;
@@ -253,7 +260,6 @@
 @media (max-width: 560px) {
     .play footer p { display: none; }
 }
-.paper::after { inset: var(--expand-y) var(--expand-x); }
 .paper > svg { opacity: var(--registration); }
 
 .loupe {

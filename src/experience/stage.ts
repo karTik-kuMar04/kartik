@@ -100,6 +100,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
         input.height = stage.clientHeight;
         const paper = proofLayout(input.width,input.height);
         stage.style.setProperty("--sheet-width", paper.size+"px");
+        stage.style.setProperty("--sheet-left", paper.left+"px");
+        stage.style.setProperty("--sheet-top", paper.top+"px");
         const mark = closingFrame(input.width,input.height,contact.progress);
         closing.style.setProperty("--mark-x",mark.left+"px");
         closing.style.setProperty("--mark-y",mark.top+"px");
