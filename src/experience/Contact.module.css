@@ -214,3 +214,10 @@
     background: radial-gradient(circle at 68% 35%,#405075,#131a2d 68%);
     box-shadow: inset 1px 2px 4px #000b, 1px 2px 3px #fff1d8, -1px -1px 1px #53321877;
 }
+
+:global([data-quality=low]) .contact::before {
+    filter: none;
+    background: repeating-linear-gradient(39deg, transparent 0 2%, #45240a44 7%, #60351800 13% 14%);
+}
+:global([data-quality=low]) .contact::after { opacity: .26; }
+:global([data-quality=low]) .contact .relief { transition: none; }

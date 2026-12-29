@@ -325,3 +325,8 @@
     border-radius: 2em;
 }
 :global([data-reduced=false]:is([data-lifted=false],[data-finishing=true],[data-moving=true])) .loupe { visibility: hidden; }
+
+:global([data-quality=low]) .paper::before {
+    box-shadow: 0 2px 1px #b49777, 6px 9px 12px #05040285;
+}
+:global([data-quality=low]) .lens > svg:nth-child(2) { filter: none; }

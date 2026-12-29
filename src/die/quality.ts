@@ -1,7 +1,7 @@
 export const quality = {
-    high:   { dpr: 2,   moving: 600000, compact: 200000, still: 3000000, fineScale: 100, finish: 2 },
-    medium: { dpr: 1.5, moving: 420000, compact: 180000, still: 1400000, fineScale: 125, finish: 1 },
-    low:    { dpr: 1,   moving: 240000, compact: 125000, still:  600000, fineScale: 160, finish: 0 }
+    high:   { dpr: 2,   moving: 600000, compact: 200000, still: 3000000, fineScale: 100 },
+    medium: { dpr: 1.5, moving: 420000, compact: 180000, still: 1400000, fineScale: 125 },
+    low:    { dpr: 1,   moving: 240000, compact: 125000, still:  600000, fineScale: 160 }
 } as const;
 export type Tier = keyof typeof quality;
 
