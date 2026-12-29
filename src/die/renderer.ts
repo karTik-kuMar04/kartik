@@ -1,5 +1,6 @@
 import { Matrix3 } from "three/src/math/Matrix3.js";
 import { quality, qualityMonitor, startingTier } from "./quality";
+import { decodeDie } from "./model";
 import { makeDie } from "./build";
 import type { Pose } from "./pose";
 import { vertex, fragment } from "./studio";
@@ -19,7 +20,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
     const response = await fetch("/die.bin", { signal });
     if (!response.ok || !response.body) return null;
     const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-    const data = new Uint16Array(await new Response(stream).arrayBuffer());
+    const data = await decodeDie(await new Response(stream).arrayBuffer());
     if (signal.aborted || gl.isContextLost()) return null;
 
     const program = gl.createProgram();
@@ -49,31 +50,26 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         const separation = uniform("separation"), kind = uniform("kind");
         const print = uniform("print"), selected = uniform("selected");
 
-        // Each packet has two counts, interleaved XYZ/normal shorts and triangle indices.
         const counts: number[] = [];
-        const upload = (target: number, start: number, length: number) => {
+        const upload = (target: number, bytes: Uint8Array<ArrayBuffer>) => {
             const buffer = gl.createBuffer();
             buffers.push(buffer);
             gl.bindBuffer(target, buffer);
-            gl.bufferData(target, data.subarray(start, start + length), gl.STATIC_DRAW);
+            gl.bufferData(target, bytes, gl.STATIC_DRAW);
         };
-        for (let offset = 0; offset < data.length;) {
-            const length = data[offset++] * 6;
-            const count = data[offset++];
-            if (!length || !count || offset + length + count > data.length) throw Error("Invalid die");
+        for (const { positions, normals, indices } of data) {
             const array = gl.createVertexArray();
             arrays.push(array);
-            counts.push(count);
+            counts.push(indices.byteLength/2);
             gl.bindVertexArray(array);
-            upload(gl.ARRAY_BUFFER, offset, length);
+            upload(gl.ARRAY_BUFFER, positions);
             gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 3, gl.SHORT, false, 8, 0);
+            upload(gl.ARRAY_BUFFER, normals);
             gl.enableVertexAttribArray(1);
-            gl.vertexAttribPointer(0, 3, gl.SHORT, false, 12, 0);
-            gl.vertexAttribPointer(1, 3, gl.SHORT, true, 12, 6);
-            upload(gl.ELEMENT_ARRAY_BUFFER, offset + length, count);
-            offset += length + count;
+            gl.vertexAttribPointer(1, 3, gl.SHORT, true, 8, 0);
+            upload(gl.ELEMENT_ARRAY_BUFFER, indices);
         }
-        if (arrays.length !== 13) throw Error("Incomplete die");
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         gl.enable(gl.CULL_FACE);

@@ -1,4 +1,7 @@
 // Regenerate public/die.bin with node scripts/geometry.mjs after changing the die.
+import { Document, NodeIO } from "@gltf-transform/core";
+import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
+import { MeshoptEncoder } from "meshoptimizer";
 import { gzipSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -53,10 +56,15 @@ const parts = [
     new TorusGeometry(.169,.018,10,48)
 ];
 
+const doc = new Document();
+const buffer = doc.createBuffer();
+const scene = doc.createScene();
+const attribute = values => doc.createAccessor().setBuffer(buffer).setType("VEC3").setArray(new Int16Array(values));
+
 // Weld only matching normals, preserving the hard edges of each bevel.
 function encode(geometry) {
     const { position, normal } = geometry.attributes;
-    const vertices = [];
+    const positions = [], normals = [];
     const indices = [];
     const seen = new Map();
     for (let i = 0; i < (geometry.index?.count ?? position.count); i++) {
@@ -68,14 +76,26 @@ function encode(geometry) {
         const key = tuple.join(",");
         if (!seen.has(key)) {
             seen.set(key, seen.size);
-            vertices.push(...tuple);
+            positions.push(tuple[0], tuple[1], tuple[2]);
+            normals.push(tuple[3], tuple[4], tuple[5]);
         }
         indices.push(seen.get(key));
     }
     if (Math.max(seen.size, indices.length) > 65535) throw Error("Index overflow");
-    return Buffer.from(new Uint16Array([seen.size, indices.length, ...vertices, ...indices]).buffer);
+    const primitive = doc.createPrimitive()
+        .setAttribute("POSITION", attribute(positions))
+        .setAttribute("NORMAL", attribute(normals).setNormalized(true))
+        .setIndices(doc.createAccessor().setBuffer(buffer).setType("SCALAR").setArray(new Uint16Array(indices)));
+    scene.addChild(doc.createNode().setScale([1/8192,1/8192,1/8192]).setMesh(doc.createMesh().addPrimitive(primitive)));
 }
-export const geometry = Buffer.concat(parts.map(encode));
+
+parts.forEach(encode);
+await MeshoptEncoder.ready;
+doc.createExtension(KHRMeshQuantization).setRequired(true);
+doc.createExtension(EXTMeshoptCompression).setRequired(true);
+const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
+    .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+export const geometry = Buffer.from(await io.writeBinary(doc));
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
     writeFileSync(new URL("../public/die.bin", import.meta.url), gzipSync(geometry, { level: 9 }));
 }
