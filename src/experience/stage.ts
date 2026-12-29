@@ -36,6 +36,7 @@ function motionStyles(stage: HTMLElement) {
 export function mountStage(track: HTMLElement, initial: Settings,
     onChapter: (chapter: Chapter, continuous: boolean) => void, playCue: (cue: Cue) => void) {
     const stage = track.querySelector<HTMLElement>("[data-stage]")!;
+    const anchors = track.querySelector<HTMLElement>("[data-anchors]")!;
     const closing = stage.querySelector<HTMLElement>("[data-contact]")!;
     const canvas = stage.querySelector("canvas")!;
     const pin = stage.querySelector<HTMLButtonElement>("[data-pin]")!;
@@ -57,6 +58,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     let lastTravel = false;
     let loading = false;
     let range = 1;
+    let density = 0;
     let dialScale = 1;
     let lastFraction: number | undefined;
     let frame = 0;
@@ -98,11 +100,18 @@ export function mountStage(track: HTMLElement, initial: Settings,
         invalidate();
     }
     function resize() {
+        const width = stage.clientWidth, height = stage.clientHeight;
+        const nextRange = Math.max(1, anchors.offsetHeight / extent);
+        if (!width || !height || (width === input.width && height === input.height &&
+            nextRange === range && density === window.devicePixelRatio)) return;
+        density = window.devicePixelRatio;
+        const scroll = window.scrollY;
         dieDirty = true;
+        renderer?.monitor.reset();
         const previousRange = range;
         const wasPortrait = input.width < input.height;
-        input.width = stage.clientWidth;
-        input.height = stage.clientHeight;
+        input.width = width;
+        input.height = height;
         const paper = proofLayout(input.width,input.height);
         const dial = pose({ ...input, progress: tools.progress });
         dialScale = dial.scale;
@@ -117,12 +126,12 @@ export function mountStage(track: HTMLElement, initial: Settings,
         closing.style.setProperty("--mark-y",mark.top+"px");
         closing.style.setProperty("--mark-size",mark.scale*5+"px");
         const rotated = wasPortrait !== (input.width < input.height);
-        range = Math.max(1, (track.offsetHeight - input.height)/extent);
+        range = nextRange;
         // Rotation can move the browser's visual anchor as well as clamp the
         // offset. On ordinary resizes, respect a concurrent scroll instead.
         if (lastFraction !== undefined && previousRange !== range && !journey) {
             const expected = Math.min(lastFraction*previousRange, range*extent);
-            if (rotated || Math.abs(window.scrollY - expected) <= 2) {
+            if (rotated || Math.abs(scroll - expected) <= 2) {
                 window.scrollTo({ top: lastFraction*range, behavior: "instant" });
             }
         }
@@ -651,7 +660,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     canvas.addEventListener("webglcontextlost",event => { event.preventDefault(); fallback(); },{ signal });
     canvas.addEventListener("webglcontextrestored",boot,{ signal });
     const observer = new ResizeObserver(resize);
-    observer.observe(track);
+    observer.observe(anchors);
     observer.observe(stage);
     resize();
     wake();
@@ -673,6 +682,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
             if (settings.reduced && journey) journey.duration = 0;
             if (settings.reduced && (chapter === release || journey?.target === release)) travel(anatomy, true);
             resize();
+            invalidate();
         },
         destroy() {
             stopPeel();

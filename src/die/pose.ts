@@ -31,10 +31,11 @@ export type SceneInput = {
 // unit is 100 units in the printed artwork, with the same rotation.
 export function proofLayout(width: number, height: number) {
     const portrait = width/height <= .93;
-    const size = portrait ? Math.min(.78*width,(height<=610 ? .258 : .306)*height) : Math.min(.409*width,.61*height);
+    const room = segment(height,590,650);
+    const size = portrait ? Math.min(.78*width,mix(.258,.306,room)*height) : Math.min(.409*width,.61*height);
     const angle = .078;
     const left = width*(portrait ? .5 : .291);
-    const top = height*(portrait ? (height<=610 ? .272 : .263) : .484);
+    const top = height*(portrait ? mix(.272,.263,room) : .484);
     return { size, angle, left, top, scale: size/5.2 };
 }
 
@@ -119,7 +120,7 @@ export function pose(input: SceneInput) {
         const seam = project(view,-1.08,.84,slide[1]+.06);
         const corner = project(view,-1.5,2,-.46);
         const left = portrait ? .386*w : (h<=560 ? .625 : h<=710 ? .555 : .514)*w;
-        const top = portrait ? (h<=710 ? .412 : .443)*h : .21*h;
+        const top = portrait ? mix(.412,.443,segment(h,680,740))*h : .21*h;
         x = mix(mix(x,.5*w-seam.x,enter),left-corner.x,exit);
         y = mix(mix(y,.5*h-seam.y,enter),top-corner.y,exit);
     }

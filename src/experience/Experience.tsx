@@ -109,7 +109,7 @@ export function Experience() {
             <a className={s.skip} href="#anatomy" onClick={event => { event.preventDefault(); stage.current?.seek(anatomy, true); }}>
                 Skip to anatomy
             </a>
-            <div className={s.anchors} aria-hidden>
+            <div className={s.anchors} data-anchors="" aria-hidden>
                 {chapters.map(item => <span key={item.id} id={item.id} style={{ top: item.progress*100/extent + "%" }}/>)}
             </div>
             <div className={s.stage} data-stage="">

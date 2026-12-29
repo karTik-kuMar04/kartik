@@ -57,3 +57,17 @@ test("the mounted K meets the proof before lifting, independent of direction and
         }
     }
 });
+
+test("a one-pixel portrait resize keeps the sheet and Work projection continuous", () => {
+    let last;
+    for (let height=568; height<=800; height++) {
+        const sheet = proofLayout(360,height);
+        const rack = pose({ width: 360, height, progress: 3, tiltX: 0, tiltY: 0, pull: 0, selection: [0,1,0] });
+        const y = project(rack,-1.52,1.73,rack.z[2]+rack.slide[2]).y;
+        if (last) {
+            assert.ok(Math.abs(sheet.size-last.size)<1.2);
+            assert.ok(Math.abs(y-last.y)<1.3);
+        }
+        last = { size: sheet.size, y };
+    }
+});

@@ -7,6 +7,13 @@
     height: calc(555svh + 100dvh);
     background: var(--paper);
 }
+/* Only the trailing space tracks browser chrome. Keep the sticky artwork
+   and the distance between anchors on the small, stable viewport. */
+.track[data-ink=light] { background: #100e0c; }
+.track[data-bench=true] { background: #082961; }
+.track[data-printing=true] { background: #7b0e03; }
+.track[data-playing=true] { background: #100f0d; }
+.track[data-closing=true] { background: var(--paper); }
 .stage {
     --cover: 1;
     --plan: 0;
@@ -20,7 +27,7 @@
     position: sticky;
     top: 0;
     width: 100%;
-    height: 100dvh;
+    height: 100svh;
     isolation: isolate;
     overflow: clip;
     background:
@@ -333,7 +340,7 @@
 
 /* Reduced motion keeps six complete, stationary pages in document order. */
 .track[data-reduced=true] {
-    height: 600dvh;
+    height: calc(500svh + 100dvh);
     overflow: clip;
 }
 .track[data-reduced=true] .stage {
@@ -358,7 +365,7 @@
     opacity: 1;
 }
 .track[data-reduced=true] .anatomy {
-    translate: 0 100dvh;
+    translate: 0 100svh;
     --entry: 0px !important;
     opacity: 1;
 }
@@ -380,7 +387,7 @@
 }
 .track[data-reduced=true][data-open] .footer .note {
     position: absolute;
-    inset: auto auto calc(12px - 100dvh) 0;
+    inset: auto auto calc(12px - 100svh) 0;
     color: var(--cream);
     opacity: 1;
     background: none;
