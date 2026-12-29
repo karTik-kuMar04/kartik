@@ -113,25 +113,25 @@ export function Experience() {
                 {chapters.map(item => <span key={item.id} id={item.id} style={{ top: item.progress*100/extent + "%" }}/>)}
             </div>
             <div className={s.stage} data-stage="">
-                <div className={s.night} />
-                <div className={s.blueprint} />
-                <div className={s.red} />
+                <div className={s.night} data-motion="night" />
+                <div className={s.blueprint} data-motion="blue" />
+                <div className={s.red} data-motion="vermilion" />
                 <div className={s.grain} />
                 <Shadow />
                 <div aria-hidden className={s.still} data-still=""/>
-                <canvas className={s.canvas} aria-hidden />
-                <div aria-hidden className={s.stamp}><i>Work</i></div>
+                <canvas className={s.canvas} data-motion="lift" aria-hidden />
+                <div aria-hidden className={s.stamp} data-motion="stamp"><i>Work</i></div>
                 <header className={s.header}>
                     <button onClick={() => show("Index")} aria-haspopup="dialog"
                         aria-label={"Open chapter index, " + current.number + " " + current.title} className={s.chapter}>
                         <Ticks/>{current.number} / {current.title}
                     </button>
-                    <span className={s.signature}>{current === anatomy && "Kartik Kumar  /  Full Stack Developer"}</span>
+                    <span className={s.signature} data-motion="inside">{current === anatomy && "Kartik Kumar  /  Full Stack Developer"}</span>
                     <SoundButton sound={sound}/>
                     <button className={s.mobileIndex} onClick={() => show("Index")} aria-haspopup="dialog">Index +</button>
                 </header>
 
-                <section className={s.cover} inert={current !== cover} aria-labelledby="name">
+                <section className={s.cover} data-motion="cover exit" inert={current !== cover} aria-labelledby="name">
                     <p className={s.role}>Full Stack Developer</p>
                     <h1 id="name" tabIndex={-1}>Kartik<br/><i>Kumar</i></h1>
                     <div className={s.pull}>
@@ -149,7 +149,7 @@ export function Experience() {
                         else seek(current === anatomy ? cover : anatomy);
                     }}>
                     <span className={s.eye} aria-hidden><span data-pupil=""/></span>
-                    <span className={s.leader} aria-hidden><span>Pin</span><Leader /></span>
+                    <span className={s.leader} data-motion="leader" aria-hidden><span>Pin</span><Leader /></span>
                 </button>
                 {current === release && (
                     <button data-continue="" className={s.resume} onClick={() => seek(anatomy)}>
@@ -160,7 +160,7 @@ export function Experience() {
                     <span className={s.chapter}><Ticks/>02 / Anatomy</span>
                     <button onClick={() => show("Index")} aria-haspopup="dialog" aria-label="Anatomy settings">Index +</button>
                 </div>}
-                <div className={s.plates} inert={!open && !reduced} role="group" aria-label="Inspect a layer">
+                <div className={s.plates} data-motion="inside" inert={!open && !reduced} role="group" aria-label="Inspect a layer">
                     {layers.map(({title}, i) =>
                         <button key={title} data-part={i} data-seen={inspected.includes(i)}
                             className={s.part} aria-pressed={i === layer} aria-label={"0" + (i+1) + " " + title + (inspected.includes(i) ? ", inspected" : "")}
@@ -169,7 +169,7 @@ export function Experience() {
                         </button>
                     )}
                 </div>
-                <section className={s.anatomy} inert={!open && !reduced} aria-labelledby="inside-title">
+                <section className={s.anatomy} data-motion="inside entry" inert={!open && !reduced} aria-labelledby="inside-title">
                     <h2 id="inside-title" tabIndex={-1}>After <i>the click.</i></h2>
                     <div aria-live="polite" aria-atomic="true">
                         <p>{active.description}</p>
@@ -197,7 +197,7 @@ export function Experience() {
                     index={() => show("Index")} back={() => seek(play)}
                     replay={() => { sound.play("turn"); resetProgress(); stage.current?.restart(); }}
                     beginning={() => stage.current?.seek(cover,true)}/>
-                <footer className={s.footer}>
+                <footer className={s.footer} data-motion="cover inside plan proof play period">
                     <nav aria-label="Quick access">
                         {current === exhibition && <button onClick={() => seek(play)}>Play <Arrow diagonal/></button>}
                         {current === exhibition ?

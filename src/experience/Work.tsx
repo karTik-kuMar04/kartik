@@ -18,7 +18,7 @@ export function Work({ selected, select, active, reduced, index, back, play, ins
     const title = work[selected].title;
     const split = title.lastIndexOf(" ") + 1;
     return (
-        <section className={s.work} aria-labelledby="work-title" inert={!active && !reduced} data-project={selected}
+        <section className={s.work} data-motion="proof rack-size rack-position" aria-labelledby="work-title" inert={!active && !reduced} data-project={selected}
             onKeyDown={event => {
                 if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                 event.preventDefault();

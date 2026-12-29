@@ -359,7 +359,7 @@
 }
 .track[data-reduced=true] .anatomy {
     translate: 0 100dvh;
-    --entry: 0px;
+    --entry: 0px !important;
     opacity: 1;
 }
 .readingHeader {

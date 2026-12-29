@@ -10,6 +10,29 @@ export type Stage = ReturnType<typeof mountStage>;
 
 type Travel = { from: number; target: Chapter; start: number; duration: number; replay: boolean; settling?: boolean };
 
+// Bind once. An inherited variable on the sticky stage invalidates every scene,
+// even when only the progress needle or a single overlay is moving.
+function motionStyles(stage: HTMLElement) {
+    const targets = new Map<string, CSSStyleDeclaration[]>();
+    const previous = new Map<string, string>();
+    targets.set("--progress", [stage.querySelector<SVGElement>("[data-needle]")!.style]);
+    stage.querySelectorAll<HTMLElement>("[data-motion]").forEach(element => {
+        for (const name of element.dataset.motion!.split(" ")) {
+            const key = "--" + name;
+            const styles = targets.get(key);
+            if (styles) styles.push(element.style);
+            else targets.set(key, [element.style]);
+        }
+    });
+    return {
+        setProperty(key: string, value: string) {
+            if (previous.get(key) === value) return;
+            previous.set(key, value);
+            for (const style of targets.get(key)!) style.setProperty(key, value);
+        }
+    };
+}
+
 export function mountStage(track: HTMLElement, initial: Settings,
     onChapter: (chapter: Chapter, continuous: boolean) => void, playCue: (cue: Cue) => void) {
     const stage = track.querySelector<HTMLElement>("[data-stage]")!;
@@ -21,6 +44,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     const shadow = stage.querySelector<SVGElement>("[data-shadow]")!;
     const pupil = stage.querySelector<HTMLElement>("[data-pupil]")!;
     const still = stage.querySelector<HTMLElement>("[data-still]")!;
+    const css = motionStyles(stage);
     const listeners = new AbortController();
     const { signal } = listeners;
     let options = initial;
@@ -332,7 +356,6 @@ export function mountStage(track: HTMLElement, initial: Settings,
         state("flying", flying);
         state("approach", p>2.18 && p<2.79);
         state("macro", hidePin);
-        const css = stage.style;
         css.setProperty("--progress", String(options.reduced ? 0 : raw/extent));
         css.setProperty("--cover", String(1-segment(p,r.portrait ? .21 : .14,.30)));
         css.setProperty("--inside", String(segment(p,.64,.81)*(1-segment(p,1.08,1.34))));
@@ -396,8 +419,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
             });
             if (options.reduced) {
                 const side = diagram.scale*8.6;
-                css.setProperty("--diagram-size", side+"px");
-                css.setProperty("--diagram-position", (diagram.x-side/2)+"px "+(diagram.y-side/2)+"px");
+                stage.style.setProperty("--diagram-size", side+"px");
+                stage.style.setProperty("--diagram-position", (diagram.x-side/2)+"px "+(diagram.y-side/2)+"px");
             }
         }
         if ((p > 1 && p < 2.22) || options.reduced) {

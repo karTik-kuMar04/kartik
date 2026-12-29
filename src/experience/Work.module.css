@@ -91,7 +91,7 @@
 .work :is(header,footer) button { display: flex; align-items: center; gap: 1em; text-transform: inherit; }
 .work header :global([data-needle]) { transform: translateX(54px); }
 :global([data-reduced=true]) .work {
-    --proof: 1;
+    --proof: 1 !important;
     transform: translateY(300%);
     overflow: clip;
     background-image: var(--vermilion-paper);

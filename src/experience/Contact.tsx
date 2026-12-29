@@ -32,7 +32,7 @@ export function Addresses() {
 export function Contact({ active, edition, night, reduced, print, index, replay, beginning, back }: Props) {
     const hidden = !active && !reduced;
     return (
-        <section data-contact="" className={s.contact} inert={hidden} aria-hidden={hidden} aria-labelledby="contact-title">
+        <section data-contact="" className={s.contact} data-motion="stock write relief sign period" inert={hidden} aria-hidden={hidden} aria-labelledby="contact-title">
             {reduced && <header>
                 <button onClick={index}><Ticks/>06 / Contact</button>
                 <button onClick={index}>Index +</button>

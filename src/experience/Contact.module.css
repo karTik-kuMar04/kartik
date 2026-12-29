@@ -135,10 +135,10 @@
 :global([data-reduced=true]) .contact {
     opacity: 1;
     transform: translateY(500%);
-    --relief: 1;
-    --period: 1;
-    --sign: 1;
-    --write: 1;
+    --relief: 1 !important;
+    --period: 1 !important;
+    --sign: 1 !important;
+    --write: 1 !important;
 }
 @media (max-aspect-ratio: 93/100) {
     .copy { width: auto; right: var(--gutter); top: 51%; transform: translateY(calc((1 - var(--write))*24px)); }
@@ -169,10 +169,10 @@
 }
 
 .contact[data-peeling] {
-    --sign: 1;
-    --write: 1;
-    --relief: 1;
-    --period: 1;
+    --sign: 1 !important;
+    --write: 1 !important;
+    --relief: 1 !important;
+    --period: 1 !important;
     opacity: 1;
     z-index: 4;
     box-shadow: 0 20px 60px #27180c6b;

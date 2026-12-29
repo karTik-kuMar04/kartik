@@ -126,9 +126,9 @@
 .labels button[aria-pressed=true] b, .labels button:hover b { text-decoration: underline; text-underline-offset: .2em; }
 :global([data-reduced=true]) .tools {
     transform: translateY(200%);
-    --copy-in: 0px;
-    --plan: 1;
-    --trace: 1;
+    --copy-in: 0px !important;
+    --plan: 1 !important;
+    --trace: 1 !important;
 }
 .tools header {
     display: flex;

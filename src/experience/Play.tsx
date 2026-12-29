@@ -43,7 +43,7 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
         setPreview(null);
     }
     return (
-        <section className={s.play} data-game="" aria-labelledby="play-title"
+        <section className={s.play} data-motion="play table headline feed transfer offset registration caption proof-x proof-y proof-scale proof-rotation expand-x expand-y" data-game="" aria-labelledby="play-title"
             inert={!active && !reduced} aria-hidden={!active && !reduced}
             data-done={done} data-dragging={!!preview} style={style}
             onKeyDown={event => {

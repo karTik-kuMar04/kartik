@@ -189,11 +189,11 @@
 :global([data-reduced=true]) .play {
     transform: translateY(400%);
     opacity: 1;
-    --feed: 1;
-    --play: 1;
-    --headline: 1;
-    --transfer: 1;
-    --offset: 1;
+    --feed: 1 !important;
+    --play: 1 !important;
+    --headline: 1 !important;
+    --transfer: 1 !important;
+    --offset: 1 !important;
 }
 @media (max-aspect-ratio: 93/100) {
     .console { inset: 47.5% var(--gutter) auto; width: auto; transform: none; }
