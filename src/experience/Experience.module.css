@@ -1,4 +1,13 @@
 .track {
+    --still-cover: url(/stills/cover.webp);
+    --still-open: url(/stills/open.webp);
+    --still-imprint: url(/stills/imprint.webp);
+    --still-tools-0: url(/stills/tools-0.webp);
+    --still-tools-1: url(/stills/tools-1.webp);
+    --still-tools-2: url(/stills/tools-2.webp);
+    --still-work-0: url(/stills/work-0.webp);
+    --still-work-1: url(/stills/work-1.webp);
+    --still-work-2: url(/stills/work-2.webp);
     --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.8' type='fractalNoise' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23f)' d='M0 0H160V160H0z'/%3E%3C/svg%3E");
     --gutter: clamp(32px, 4.65vw, 112px);
     --micro: clamp(.79rem, 1.02vw, 1.12rem);
@@ -52,14 +61,14 @@
 .stage [data-shadow] { filter: blur(clamp(8px,1.18vw,21px)); opacity: 0; }
 .canvas { width: 100%; height: 100%; visibility: hidden; }
 .still {
-    background: url(/stills/cover.webp) center / contain no-repeat;
+    background: var(--still-cover) center / contain no-repeat;
     width: min(66.96vw,92.88svh);
     aspect-ratio: 1;
     top: 45.1%;
     left: 69.2%;
     transform: translate(-50%,-50%);
 }
-.track[data-open=true] .still { background-image: url(/stills/open.webp); }
+.track[data-open=true] .still { background-image: var(--still-open); }
 .still[style] { inset: 0; }
 .track[data-render=live] .still { display: none; }
 .track[data-render=live] .canvas { visibility: visible; }
@@ -355,13 +364,13 @@
 .track[data-reduced=true] .canvas { display: none; }
 .track[data-reduced=true] .still {
     display: block;
-    background-image: url(/stills/cover.webp);
+    background-image: var(--still-cover);
 }
 .track[data-reduced=true] .plates {
     position: absolute;
     inset: 0;
     transform: translateY(100%);
-    background: url(/stills/open.webp) var(--diagram-position) / var(--diagram-size) no-repeat;
+    background: var(--still-open) var(--diagram-position) / var(--diagram-size) no-repeat;
     opacity: 1;
 }
 .track[data-reduced=true] .anatomy {
@@ -606,3 +615,17 @@
     animation: ring .52s ease-out both;
 }
 @keyframes ring { to { transform: scale(1.3); opacity: 0; } }
+
+@media (max-width: 768px), (pointer: coarse) {
+    .track {
+        --still-cover: url(/stills/mobile/cover.webp);
+        --still-open: url(/stills/mobile/open.webp);
+        --still-imprint: url(/stills/mobile/imprint.webp);
+        --still-tools-0: url(/stills/mobile/tools-0.webp);
+        --still-tools-1: url(/stills/mobile/tools-1.webp);
+        --still-tools-2: url(/stills/mobile/tools-2.webp);
+        --still-work-0: url(/stills/mobile/work-0.webp);
+        --still-work-1: url(/stills/mobile/work-1.webp);
+        --still-work-2: url(/stills/mobile/work-2.webp);
+    }
+}

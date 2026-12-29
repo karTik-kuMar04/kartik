@@ -142,6 +142,6 @@
 :global([data-render=still]) .work::before, :global([data-reduced=true]) .work::before {
     background: var(--rack-image) var(--rack-position) / var(--rack-size) no-repeat;
 }
-.work[data-project="0"] { --rack-image: url(/stills/work-0.webp); }
-.work[data-project="1"] { --rack-image: url(/stills/work-1.webp); }
-.work[data-project="2"] { --rack-image: url(/stills/work-2.webp); }
+.work[data-project="0"] { --rack-image: var(--still-work-0); }
+.work[data-project="1"] { --rack-image: var(--still-work-1); }
+.work[data-project="2"] { --rack-image: var(--still-work-2); }

@@ -390,6 +390,9 @@ export function mountStage(track: HTMLElement, initial: Settings,
         state("pressing", p > 3.13 && p < 3.8);
         const flying = p > 4.16 && p < 4.89;
         state("closing", chapter === contact);
+        if ((p >= 3 || options.reduced) && !track.hasAttribute("data-imprint")) {
+            track.setAttribute("data-imprint", "");
+        }
         state("finishing", p > 4.15 && p < 4.73);
         state("lifted", p >= 3.93 && !flying);
         state("flying", flying);

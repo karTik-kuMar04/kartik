@@ -147,9 +147,9 @@
     aspect-ratio: 1;
     background: center / contain no-repeat;
 }
-:global([data-render=still]) .tools[data-station="0"] .drawing::after, :global([data-reduced=true]) .tools[data-station="0"] .drawing::after { background-image: url(/stills/tools-0.webp); }
-:global([data-render=still]) .tools[data-station="1"] .drawing::after, :global([data-reduced=true]) .tools[data-station="1"] .drawing::after { background-image: url(/stills/tools-1.webp); }
-:global([data-render=still]) .tools[data-station="2"] .drawing::after, :global([data-reduced=true]) .tools[data-station="2"] .drawing::after { background-image: url(/stills/tools-2.webp); }
+:global([data-render=still]) .tools[data-station="0"] .drawing::after, :global([data-reduced=true]) .tools[data-station="0"] .drawing::after { background-image: var(--still-tools-0); }
+:global([data-render=still]) .tools[data-station="1"] .drawing::after, :global([data-reduced=true]) .tools[data-station="1"] .drawing::after { background-image: var(--still-tools-1); }
+:global([data-render=still]) .tools[data-station="2"] .drawing::after, :global([data-reduced=true]) .tools[data-station="2"] .drawing::after { background-image: var(--still-tools-2); }
 @media (max-aspect-ratio: 93/100) {
     .tools { --label: clamp(.71rem, 3vw, 1rem); }
     .notes { width: auto; right: var(--gutter); top: 49%; transform: translateX(var(--copy-in)); }

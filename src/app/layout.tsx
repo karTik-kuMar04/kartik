@@ -14,6 +14,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en">
             <head>
+                <link rel="preload" as="image" href="/stills/mobile/cover.webp"
+                    media="(max-width: 768px), (pointer: coarse)" fetchPriority="high" />
                 {["bodoni", "bodoni-italic", "plex"].map(font =>
                     <link key={font} rel="preload" href={"/fonts/" + font + ".woff2"} as="font" type="font/woff2" crossOrigin="anonymous" />
                 )}

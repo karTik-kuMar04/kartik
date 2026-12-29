@@ -40,10 +40,11 @@
 .relief {
     position: absolute;
     inset: 0;
-    background: url(/stills/imprint.webp) center / contain no-repeat;
+    background: center / contain no-repeat;
     mix-blend-mode: hard-light;
     opacity: calc(var(--relief)*.66);
 }
+:global([data-imprint]) .relief { background-image: var(--still-imprint); }
 .period {
     position: absolute;
     width: 6%;
