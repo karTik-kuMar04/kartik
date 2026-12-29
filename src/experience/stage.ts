@@ -67,6 +67,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     let previousProgress = 0;
     let userScrollUntil = 0;
     let movingUntil = 0;
+    let compactUntil = 0;
     let direction = 0;
     let settleTimer = 0;
     let fingerDown = false;
@@ -253,7 +254,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
     }
     function draw(now: number) {
         frame = 0;
-        const dt = Math.min(60, Math.max(1, now-previous));
+        const elapsed = Math.max(1, now-previous);
+        const dt = Math.min(60, elapsed);
         previous = now;
         const { width: w, height: h } = input;
         if (!w || !h) return;
@@ -283,11 +285,18 @@ export function mountStage(track: HTMLElement, initial: Settings,
         const end = chapter === anatomy;
         const onBench = chapter === tools;
         const delta = raw-previousProgress;
-        if (Math.abs(delta)/dt > .00052 && !staticPose) {
+        const compactScreen = Math.min(w,h) <= 540;
+        const fast = Math.abs(delta)/elapsed > .00052;
+        if (fast && !staticPose) {
             direction = Math.sign(delta);
             movingUntil = now + 145;
+        }
+        // Keep a single buffer throughout a swipe, its momentum and its
+        // optional landing. A stalled frame is not evidence of a faster swipe.
+        if (!staticPose && (fast || (compactScreen && delta !== 0))) {
+            compactUntil = now + 300;
             clearTimeout(settleTimer);
-            settleTimer = window.setTimeout(invalidate, 165);
+            settleTimer = window.setTimeout(invalidate, compactScreen ? 320 : 165);
         }
         if (!staticPose && (journey ? journey.duration && Math.abs(journey.target.progress-journey.from) <= 1.01 : now < userScrollUntil)) {
             const cue = crossing(previousProgress,raw);
@@ -463,7 +472,10 @@ export function mountStage(track: HTMLElement, initial: Settings,
         }
         if (renderer && !options.reduced && (p < 3.93 || flying || !live)) {
             try {
-                if (!renderer.draw(r,w,h,moving)) { fallback(); return; }
+                const travelling = compactScreen
+                    ? now < compactUntil || !!journey || (fingerDown && compactUntil > 0)
+                    : moving;
+                if (!renderer.draw(r,w,h,travelling)) { fallback(); return; }
                 if (!live) {
                     live = true;
                     track.dataset.render = "live";
@@ -562,6 +574,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     }
     window.addEventListener("touchstart", event => {
         clearLanding();
+        if (performance.now() >= compactUntil) compactUntil = 0;
         cancel();
         fingerDown = true;
         if (event.touches.length === 1 && !options.reduced && !stage.querySelector("dialog[open]")) {
@@ -571,11 +584,18 @@ export function mountStage(track: HTMLElement, initial: Settings,
     window.addEventListener("touchmove",scrollGesture,{ passive: true, signal });
     window.addEventListener("touchend", event => {
         fingerDown = event.touches.length > 0;
+        if (!fingerDown && compactUntil && Math.min(input.width,input.height) <= 540) {
+            compactUntil = performance.now() + 300;
+            clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(invalidate, 320);
+        }
         scheduleLanding();
+        invalidate();
     }, { passive: true, signal });
     window.addEventListener("touchcancel", () => {
         fingerDown = false;
         clearLanding();
+        invalidate();
     }, { passive: true, signal });
     window.addEventListener("wheel", () => {
         clearLanding();
