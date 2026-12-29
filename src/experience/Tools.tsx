@@ -28,7 +28,7 @@ export function Tools({ step, select, found, edition, active, reduced, back, ind
         select(next);
     }
     return (
-        <section className={s.tools} data-motion="unit axis-x axis-y station plan trace copy-in" aria-labelledby="tools-title" inert={!active && !reduced}
+        <section className={s.tools} data-motion="unit axis-x axis-y dial-scale station plan trace copy-in" aria-labelledby="tools-title" inert={!active && !reduced}
             data-found={hiddenPin} data-station={station} data-step={step}>
             {reduced && <header>
                 <button onClick={index}><Ticks/>03 / Tools</button>

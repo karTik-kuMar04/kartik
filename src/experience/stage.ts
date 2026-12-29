@@ -55,6 +55,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     let live = false;
     let loading = false;
     let range = 1;
+    let dialScale = 1;
     let lastFraction: number | undefined;
     let frame = 0;
     let previous = 0;
@@ -99,6 +100,11 @@ export function mountStage(track: HTMLElement, initial: Settings,
         input.width = stage.clientWidth;
         input.height = stage.clientHeight;
         const paper = proofLayout(input.width,input.height);
+        const dial = pose({ ...input, progress: tools.progress });
+        dialScale = dial.scale;
+        stage.style.setProperty("--dial-size", dialScale*8+"px");
+        stage.style.setProperty("--dial-x", dial.x+"px");
+        stage.style.setProperty("--dial-y", dial.y+"px");
         stage.style.setProperty("--sheet-width", paper.size+"px");
         stage.style.setProperty("--sheet-left", paper.left+"px");
         stage.style.setProperty("--sheet-top", paper.top+"px");
@@ -427,6 +433,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         }
         if ((p > 1 && p < 2.22) || options.reduced) {
             const bench = options.reduced ? pose({ ...input, progress: 2 }) : r;
+            css.setProperty("--dial-scale", String(bench.scale/dialScale));
             css.setProperty("--unit", bench.scale+"px");
             css.setProperty("--axis-x", bench.x+"px");
             css.setProperty("--axis-y", bench.y+"px");

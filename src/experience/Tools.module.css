@@ -5,17 +5,20 @@
     pointer-events: none;
     --label: clamp(.76rem, 1vw, 1.15rem);
     --line: #eef5ff75;
-    --step: calc(2.06 * var(--unit));
+    --step: calc(2.06 * var(--dial-size) / 8);
+    --travel: calc(2.06 * var(--unit) - var(--step));
+    --lead: calc(var(--axis-x) - var(--dial-x) + 1.77 * var(--unit));
 }
 .tools[inert] { visibility: hidden; }
 .tools button { pointer-events: auto; min-height: 44px; }
 .tools button:hover { color: #fff; }
 .drawing {
     position: absolute;
-    left: var(--axis-x);
-    top: var(--axis-y);
-    width: calc(8 * var(--unit));
-    transform: translate(-50%,-50%);
+    left: var(--dial-x);
+    top: var(--dial-y);
+    width: var(--dial-size);
+    transform: translate(calc(var(--axis-x) - var(--dial-x) - 50%),
+        calc(var(--axis-y) - var(--dial-y) - 50%)) scale(var(--dial-scale));
     color: #deedffb3;
     opacity: var(--trace);
     z-index: 0;
@@ -81,29 +84,30 @@
 .actions button:last-child:hover svg { transform: translateX(-.2em); }
 .labels {
     position: absolute;
-    left: var(--axis-x);
-    top: var(--axis-y);
+    left: var(--dial-x);
+    top: var(--dial-y);
+    transform: translateY(calc(var(--axis-y) - var(--dial-y)));
     right: var(--gutter);
     z-index: 2;
     opacity: var(--plan);
 }
 .labels button {
     position: absolute;
-    left: calc(-1.58 * var(--unit));
+    left: calc(-1.58 * var(--dial-size) / 8);
     right: 0;
     text-align: right;
     height: var(--step);
     transform: translateY(-50%);
 }
-.labels button:first-of-type { top: calc(-1 * var(--step)); }
-.labels button:last-child { top: var(--step); }
+.labels button:first-of-type { top: calc(-1 * var(--step)); transform: translateY(calc(-50% - var(--travel))); }
+.labels button:last-child { top: var(--step); transform: translateY(calc(-50% + var(--travel))); }
 .labels span, .labels b { display: block; }
 .labels b { font: clamp(1.2rem,2vw,2.65rem)/1.35 Arial,sans-serif; letter-spacing: -.04em; }
 .labels button::before {
     content: "";
     position: absolute;
     top: 50%;
-    left: calc(3.35 * var(--unit));
+    left: calc(var(--lead) + 1.58 * var(--dial-size) / 8);
     right: max(11vw, 8.6rem);
     height: 1px;
     background: var(--line);
@@ -112,7 +116,7 @@
     content: "";
     position: absolute;
     top: 50%;
-    left: calc(3.35 * var(--unit));
+    left: calc(var(--lead) + 1.58 * var(--dial-size) / 8);
     width: 7px;
     height: 7px;
     transform: translate(-50%, -50%);
@@ -187,7 +191,8 @@
     position: absolute;
     top: calc(-1 * var(--step));
     height: calc(2 * var(--step));
-    left: calc(1.77 * var(--unit));
+    left: calc(1.77 * var(--dial-size) / 8);
+    transform: translateX(calc(var(--lead) - 1.77 * var(--dial-size) / 8)) scaleY(var(--dial-scale));
     border-left: 1px dashed #d2e5ff73;
 }
 .route div {
