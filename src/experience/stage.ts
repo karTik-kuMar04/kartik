@@ -53,6 +53,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
     };
     let renderer: Renderer = null;
     let live = false;
+    let dieDirty = true;
+    let lastTravel = false;
     let loading = false;
     let range = 1;
     let dialScale = 1;
@@ -96,6 +98,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         invalidate();
     }
     function resize() {
+        dieDirty = true;
         const previousRange = range;
         const wasPortrait = input.width < input.height;
         input.width = stage.clientWidth;
@@ -229,6 +232,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         track.dataset.render = "still";
         renderer?.dispose();
         renderer = null;
+        dieDirty = true;
         if (chapter === release || location.hash === "#release") travel(anatomy, true);
         invalidate();
     }
@@ -310,14 +314,22 @@ export function mountStage(track: HTMLElement, initial: Settings,
             invalidate();
             return mix(value,target,1-Math.exp(-dt/ms));
         };
+        // Track only inputs that affect the die. Pin's gaze, narration and
+        // focus still use the stage clock without waking WebGL.
+        const beforePull = input.pull, beforeX = input.tiltX, beforeY = input.tiltY;
+        const beforeStation = input.station;
+        dieDirty ||= input.progress !== p;
         input.progress = p;
         input.station = approach(input.station ?? options.station, options.station, 142);
         input.tiltX = approach(input.tiltX, staticPose ? 0 : targetX);
         input.tiltY = approach(input.tiltY, staticPose ? 0 : targetY);
         input.pull = approach(input.pull, staticPose ? 0 : pull, drag ? 26 : 90);
+        dieDirty ||= beforePull !== input.pull || beforeX !== input.tiltX ||
+            beforeY !== input.tiltY || beforeStation !== input.station;
         input.selection.forEach((value,i) => {
             const selected = hovered === -1 ? options.layer : hovered;
             input.selection[i] = approach(value, Number(i === (staticPose ? 1 : selected)));
+            dieDirty ||= value !== input.selection[i];
         });
         input.dies?.forEach((value,i,dies) => {
             let amount = Number(i === options.project);
@@ -326,6 +338,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
                 amount = mix(amount, Number(sliding.index === i), pull);
             }
             dies[i] = approach(value, amount, sliding ? 38 : 95);
+            dieDirty ||= value !== dies[i];
         });
         const r = pose(input);
         const { x,y,scale } = r;
@@ -473,14 +486,20 @@ export function mountStage(track: HTMLElement, initial: Settings,
         if (renderer && !options.reduced) {
             const monitor = renderer.monitor;
             monitor.sample(now, elapsed, live && !document.hidden && (delta !== 0 || !!journey));
-            if (track.dataset.quality !== monitor.tier) track.dataset.quality = monitor.tier;
+            if (track.dataset.quality !== monitor.tier) {
+                track.dataset.quality = monitor.tier;
+                dieDirty = true;
+            }
         }
         if (renderer && !options.reduced && (p < 3.93 || flying || !live)) {
             try {
                 const travelling = compactScreen
                     ? now < compactUntil || !!journey || (fingerDown && compactUntil > 0)
                     : moving;
+                if (live && !dieDirty && travelling === lastTravel) return;
                 if (!renderer.draw(r,w,h,travelling)) { fallback(); return; }
+                lastTravel = travelling;
+                dieDirty = false;
                 if (!live) {
                     live = true;
                     track.dataset.render = "live";
@@ -622,6 +641,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         }
     }, { signal });
     document.addEventListener("visibilitychange", () => {
+        dieDirty = true;
         renderer?.monitor.reset();
         if (document.hidden) {
             cancelAnimationFrame(frame);
