@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Euler, Vector3 } from "three";
-import { pose, project, segment } from "../src/die/pose.ts";
+import { pose, poseBuffer, project, segment } from "../src/die/pose.ts";
 
 const screens = [
     [1920, 1080], [1440, 900], [1366, 768], [1280, 800], [1024, 768],
@@ -11,6 +11,24 @@ const screens = [
 function sample(width, height, progress, changes = {}) {
     return pose({ width, height, progress, pull: 0, tiltX: 0, tiltY: 0, selection: [0,1,0], ...changes });
 }
+
+test("reused rig data matches a fresh pose after reversals and jumps", () => {
+    for (const [width, height] of screens) {
+        const buffer = poseBuffer(width, height);
+        const { result } = buffer;
+        const { z, slide, pin, dies } = result;
+        for (const progress of [0, 1, 4.55, 2.5, 1, 5, 3, 0]) {
+            const input = { width, height, progress, pull: 0, tiltX: 0, tiltY: 0, selection: [0,1,0] };
+            const actual = pose(input, buffer);
+            assert.deepEqual(actual, pose(input));
+            assert.equal(actual, result);
+            assert.equal(actual.z, z);
+            assert.equal(actual.slide, slide);
+            assert.equal(actual.pin, pin);
+            assert.equal(actual.dies, dies);
+        }
+    }
+});
 
 test("Pin tracks the actual Three.js rig through the whole turn, including camera tilt", () => {
     for (const [width, height] of screens) {

@@ -40,19 +40,42 @@ export function proofLayout(width: number, height: number) {
 }
 
 // The final sheet, die and relief share one physical center and scale.
-export function closingFrame(width: number, height: number, progress: number) {
+export function closingFrame(width: number, height: number, progress: number,
+    from = proofLayout(width,height), out = { left: 0, top: 0, scale: 0, factor: 0, angle: 0 }) {
     const portrait = width/height <= .93;
-    const from = proofLayout(width,height);
     const move = segment(progress,4.02,4.54);
     const cap = portrait ? Math.min(.76*width,.368*height) : Math.min(.439*width,.665*height);
     const scale = mix(from.scale,cap/4,move);
     const left = mix(from.left,width*(portrait ? .485 : .708),move);
     const top = mix(from.top,height*(portrait ? .287 : .474),move);
-    return { left, top, scale, factor: scale/from.scale, angle: (1-move)*from.angle };
+    out.left = left;
+    out.top = top;
+    out.scale = scale;
+    out.factor = scale/from.scale;
+    out.angle = (1-move)*from.angle;
+    return out;
 }
 
-export function pose(input: SceneInput) {
-    const {width: w, height: h, progress: p, pull, tiltX, tiltY} = input;
+// One buffer per live rig, replaced on a real resize. Standalone callers
+// still get independent snapshots for comparing stops and reverse travel.
+export function poseBuffer(width: number, height: number) {
+    const proof = proofLayout(width,height);
+    return {
+        proof, paper: closingFrame(width,height,0,proof),
+        seam: { x: 0, y: 0 }, corner: { x: 0, y: 0 },
+        result: {
+            x: 0, y: 0, scale: 0, ax: 0, ay: 0, az: 0,
+            z: [0,0,0], slide: [0,0,0], pin: [0,0,0], dies: [1,0,0],
+            spread: 0, turn: 0, portrait: false, withdraw: 0, print: 0, finalPress: false
+        }
+    };
+}
+
+const zoom = (a: number, b: number, t: number) => a*Math.pow(b/a,t);
+export function pose(input: SceneInput, buffer = poseBuffer(input.width,input.height), p = input.progress) {
+    const {width: w, height: h, pull, tiltX, tiltY} = input;
+    const {result, proof, paper} = buffer;
+    closingFrame(w,h,p,proof,paper);
     const portrait = w/h <= .93;
     const turn = segment(p, .14, .8);
     const shift = segment(p, .16, .86);
@@ -68,10 +91,18 @@ export function pose(input: SceneInput) {
     let ax = mix(.115,.043,turn)+tiltY*.039;
     let ay = mix(.605,1.054,turn)+tiltX*.048;
     let az = mix(.132,-.022,turn)+.042*flight;
-    const z = [mix(.193,2.735,spread),0,mix(-.219,-2.735,spread)];
+    const { z, slide, pin, dies } = result;
+    z[0] = mix(.193,2.735,spread);
+    z[1] = 0;
+    z[2] = mix(-.219,-2.735,spread);
     // Each plate travels along its mounting rods. Keep hit targets at the resting centers.
-    const slide = input.selection.map(amount => amount*.145*spread);
-    const pin = [pinEnd-(portrait ? .39 : .705)*withdraw, -.016, z[2]+pinZ+.176+slide[2]];
+    for (let i=0;i<3;i++) {
+        slide[i] = input.selection[i]*.145*spread;
+        dies[i] = input.dies?.[i] ?? Number(i===0);
+    }
+    pin[0] = pinEnd-(portrait ? .39 : .705)*withdraw;
+    pin[1] = -.016;
+    pin[2] = z[2]+pinZ+.176+slide[2];
     // Rotate the whole jig onto the drafting table. The same rods and
     // cap stay in view, and Pin can travel along the newly vertical axis.
     const bench = segment(p, 1.09, 1.93);
@@ -94,7 +125,6 @@ export function pose(input: SceneInput) {
         pin[2] = mix(pin[2], (1-station)*z[0]+.18,segment(p,1.25,1.97));
     }
     const print = segment(p,2.54,2.68);
-    const dies = input.dies ?? [1,0,0];
     if (p > 2) {
         // Follow the red plate until its face fills the lens. The change
         // of finish and compression of the shaft take place behind it.
@@ -104,7 +134,6 @@ export function pose(input: SceneInput) {
         const macro = Math.min(.37*w,.62*h);
         const size = portrait ? Math.min(.53*w,.3*h) : macro;
         const close = Math.max(2.6*w,1.75*h);
-        const zoom = (a: number, b: number, t: number) => a*Math.pow(b/a,t);
         scale = zoom(zoom(scale,close,enter),size,exit);
         ax = mix(mix(ax,-.63,enter),.16+tiltY*.013,exit);
         ay = mix(mix(ay,.55,enter),1.00+tiltX*.016,exit);
@@ -116,16 +145,19 @@ export function pose(input: SceneInput) {
         pin[0] = mix(pin[0],-2.07,rack);
         pin[1] = mix(pin[1],1.43,rack);
         pin[2] = mix(pin[2],z[2]+slide[2],rack);
-        const view = { ax,ay,az,x:0,y:0,scale };
-        const seam = project(view,-1.08,.84,slide[1]+.06);
-        const corner = project(view,-1.5,2,-.46);
+        result.x = result.y = 0;
+        result.ax = ax;
+        result.ay = ay;
+        result.az = az;
+        result.scale = scale;
+        const seam = project(result,-1.08,.84,slide[1]+.06,buffer.seam);
+        const corner = project(result,-1.5,2,-.46,buffer.corner);
         const left = portrait ? .386*w : (h<=560 ? .625 : h<=710 ? .555 : .514)*w;
         const top = portrait ? mix(.412,.443,segment(h,680,740))*h : .21*h;
         x = mix(mix(x,.5*w-seam.x,enter),left-corner.x,exit);
         y = mix(mix(y,.5*h-seam.y,enter),top-corner.y,exit);
     }
     if (p > 3) {
-        const proof = proofLayout(w,h);
         const align = segment(p,3,3.56);
         const lift = segment(p,3.62,3.93);
         const arc = Math.sin(align*Math.PI);
@@ -138,7 +170,6 @@ export function pose(input: SceneInput) {
         pin[0] -= segment(p,3.23,3.54)*.31;
     }
     if (p > 4) {
-        const paper = closingFrame(w,h,p);
         const approach = segment(p,4.14,4.55);
         const lift = segment(p,4.64,4.91);
         const air = 1-approach+lift;
@@ -149,16 +180,27 @@ export function pose(input: SceneInput) {
         x = paper.left-.21*scale+w*(.65*(1-approach)+.15*lift);
         y = paper.top-h*(.32*(1-approach)+1.14*lift);
     }
-    return {x,y,scale,ax,ay,az,z,slide,pin,spread,turn,portrait,withdraw,print,dies,finalPress:p>4};
+    result.x = x;
+    result.y = y;
+    result.scale = scale;
+    result.ax = ax;
+    result.ay = ay;
+    result.az = az;
+    result.spread = spread;
+    result.turn = turn;
+    result.portrait = portrait;
+    result.withdraw = withdraw;
+    result.print = print;
+    result.finalPress = p>4;
+    return result;
 }
 export type Pose = ReturnType<typeof pose>;
 
 // Same orthographic projection as the rig's ZXY rotation, also used without WebGL.
-export function project(r: Pick<Pose, "ax" | "ay" | "az" | "x" | "y" | "scale">, a: number, b: number, c: number): Point {
+export function project(r: Pick<Pose, "ax" | "ay" | "az" | "x" | "y" | "scale">, a: number, b: number, c: number, out: Point = { x: 0, y: 0 }): Point {
     const u = Math.cos(r.ay)*a+Math.sin(r.ay)*c;
     const v = Math.cos(r.ax)*b-Math.sin(r.ax)*(Math.cos(r.ay)*c-Math.sin(r.ay)*a);
-    return {
-        x: r.x+r.scale*(Math.cos(r.az)*u-Math.sin(r.az)*v),
-        y: r.y-r.scale*(Math.sin(r.az)*u+Math.cos(r.az)*v)
-    };
+    out.x = r.x+r.scale*(Math.cos(r.az)*u-Math.sin(r.az)*v);
+    out.y = r.y-r.scale*(Math.sin(r.az)*u+Math.cos(r.az)*v);
+    return out;
 }

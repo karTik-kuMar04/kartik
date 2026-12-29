@@ -20,10 +20,12 @@ const cooldown: Record<Cue, number> = {
     paper: 330, turn: 450, press: 900, room: 1500
 };
 
+const crossings = [[.16,"pin"],[.53,"plate"],[3.55,"press"],[4.54,"press"]] as const;
+
 export function crossing(before: number, after: number): Cue | undefined {
     // Ignore reverse travel, restoration jumps and flicks across the whole die.
     if (after <= before || after-before > .32) return;
-    for (const [point,cue] of [[.16,"pin"],[.53,"plate"],[3.55,"press"],[4.54,"press"]] as const) {
+    for (const [point,cue] of crossings) {
         if (before < point && after >= point) return cue;
     }
 }

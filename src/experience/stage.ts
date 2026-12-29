@@ -1,4 +1,4 @@
-import { clamp, closingFrame, ease, pressTravel, mix, motion, pose, project, proofLayout, segment, type SceneInput } from "../die/pose";
+import { clamp, closingFrame, ease, pressTravel, mix, motion, pose, poseBuffer, project, segment, type SceneInput } from "../die/pose";
 import type { createRenderer } from "../die/renderer";
 import { anatomy, chapterAt, contact, cover, destination, exhibition, extent, play, release, tools, touchLanding, type Chapter } from "./journey";
 import { crossing, type Cue } from "./sound";
@@ -52,6 +52,11 @@ export function mountStage(track: HTMLElement, initial: Settings,
     const input: SceneInput = {
         width: 1, height: 1, progress: 0, pull: 0, tiltX: 0, tiltY: 0, selection: [0,1,0], dies: [1,0,0]
     };
+    let rig = poseBuffer(1,1);
+    let stationary = poseBuffer(1,1);
+    const pinPoint = { x: 0, y: 0 }, basePoint = { x: 0, y: 0 }, topPoint = { x: 0, y: 0 };
+    const targetPoint = { x: 0, y: 0 };
+    const scrollOptions: ScrollToOptions = { behavior: "instant" };
     let renderer: Renderer = null;
     let live = false;
     let dieDirty = true;
@@ -77,7 +82,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     let fingerDown = false;
     let swipeStart: number | undefined;
     let landingTimer = 0;
-    let point = { x: 0, y: 0 };
+    const point = { x: 0, y: 0 };
     let targetX = 0;
     let targetY = 0;
     let gazeX = 0;
@@ -112,8 +117,10 @@ export function mountStage(track: HTMLElement, initial: Settings,
         const wasPortrait = input.width < input.height;
         input.width = width;
         input.height = height;
-        const paper = proofLayout(input.width,input.height);
-        const dial = pose({ ...input, progress: tools.progress });
+        rig = poseBuffer(width,height);
+        stationary = poseBuffer(width,height);
+        const paper = rig.proof;
+        const dial = pose(input,stationary,tools.progress);
         dialScale = dial.scale;
         stage.style.setProperty("--dial-size", dialScale*8+"px");
         stage.style.setProperty("--dial-x", dial.x+"px");
@@ -265,10 +272,20 @@ export function mountStage(track: HTMLElement, initial: Settings,
             loading = false;
         }
     }
+    const state = (key: string, value: string | boolean) => {
+        const next = String(value);
+        if (track.dataset[key] !== next) track.dataset[key] = next;
+    };
+    let dt = 0, staticPose = true;
+    const approach = (value: number, target: number, ms = motion.settle) => {
+        if (staticPose || Math.abs(value-target)<.001) return target;
+        invalidate();
+        return mix(value,target,1-Math.exp(-dt/ms));
+    };
     function draw(now: number) {
         frame = 0;
         const elapsed = Math.max(1, now-previous);
-        const dt = Math.min(60, elapsed);
+        dt = Math.min(60, elapsed);
         previous = now;
         const { width: w, height: h } = input;
         if (!w || !h) return;
@@ -276,7 +293,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
             const { from, target, duration, start, replay, settling } = journey;
             const t = duration ? clamp((now-start)/duration) : 1;
             const press = (target === contact || target === play) && Math.abs(target.progress-from-1) < .003;
-            window.scrollTo({ top: range*mix(from,target.progress,press ? pressTravel(t) : ease(t)), behavior: "instant" });
+            scrollOptions.top = range*mix(from,target.progress,press ? pressTravel(t) : ease(t));
+            window.scrollTo(scrollOptions);
             if (t < 1) invalidate();
             else if (replay && !options.reduced && renderer) travel(anatomy);
             else {
@@ -288,7 +306,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         const raw = progress();
         lastFraction = raw;
         if (journey?.target === anatomy && raw > .22) pull = 0;
-        const staticPose = options.reduced || !renderer;
+        staticPose = options.reduced || !renderer;
         const next = chapterAt(raw, !staticPose);
         if (next !== chapter || continuous !== !staticPose) {
             chapter = next;
@@ -318,11 +336,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         previousProgress = raw;
         const moving = now < movingUntil && !staticPose;
         const p = options.reduced ? 0 : staticPose ? chapter.progress : raw;
-        const approach = (value: number, target: number, ms = motion.settle) => {
-            if (staticPose || Math.abs(value-target)<.001) return target;
-            invalidate();
-            return mix(value,target,1-Math.exp(-dt/ms));
-        };
+
         // Track only inputs that affect the die. Pin's gaze, narration and
         // focus still use the stage clock without waking WebGL.
         const beforePull = input.pull, beforeX = input.tiltX, beforeY = input.tiltY;
@@ -335,24 +349,27 @@ export function mountStage(track: HTMLElement, initial: Settings,
         input.pull = approach(input.pull, staticPose ? 0 : pull, drag ? 26 : 90);
         dieDirty ||= beforePull !== input.pull || beforeX !== input.tiltX ||
             beforeY !== input.tiltY || beforeStation !== input.station;
-        input.selection.forEach((value,i) => {
+        for (let i=0;i<input.selection.length;i++) {
+            const value = input.selection[i];
             const selected = hovered === -1 ? options.layer : hovered;
             input.selection[i] = approach(value, Number(i === (staticPose ? 1 : selected)));
             dieDirty ||= value !== input.selection[i];
-        });
-        input.dies?.forEach((value,i,dies) => {
+        }
+        const offsets = input.dies!;
+        for (let i=0;i<offsets.length;i++) {
+            const value = offsets[i];
             let amount = Number(i === options.project);
             if (sliding && !staticPose) {
                 const pull = clamp(Math.abs(sliding.delta)/48);
                 amount = mix(amount, Number(sliding.index === i), pull);
             }
-            dies[i] = approach(value, amount, sliding ? 38 : 95);
-            dieDirty ||= value !== dies[i];
-        });
-        const r = pose(input);
+            offsets[i] = approach(value, amount, sliding ? 38 : 95);
+            dieDirty ||= value !== offsets[i];
+        }
+        const r = pose(input,rig);
         const { x,y,scale } = r;
         const hidePin = (p > 2.13 && p < 2.91) || p > 3.13;
-        const pos = project(r,r.pin[0],r.pin[1],r.pin[2]);
+        const pos = project(r,r.pin[0],r.pin[1],r.pin[2],pinPoint);
         const size = Math.max(48,scale*(.47-.211*r.print));
         if (!hidePin) {
             pin.style.width = pin.style.height = size + "px";
@@ -371,10 +388,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         gazeY = approach(gazeY,reach*(moving ? direction : observing ? 0 : pointing ? .75 : dy/distance),motion.gaze);
         pupil.style.transform = "translate("+gazeX+"px,"+gazeY+"px)";
         const curious = !!drag || (look && tracking && distance < size*1.8);
-        const state = (key: string, value: string | boolean) => {
-            const next = String(value);
-            if (track.dataset[key] !== next) track.dataset[key] = next;
-        };
+
         state("curious", curious);
         state("moving", moving || !!journey);
         state("release", chapter === release);
@@ -426,7 +440,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
         css.setProperty("--relief", String(segment(p,4.55,4.64)));
         css.setProperty("--sign", String(segment(p,4.61,4.9)));
         css.setProperty("--period", String(segment(p,4.8,4.97)));
-        const paper = closingFrame(w,h,p);
+        const paper = rig.paper;
         css.setProperty("--proof-x",paper.left+"px");
         css.setProperty("--proof-y",paper.top+"px");
         css.setProperty("--proof-scale",String(paper.factor));
@@ -442,23 +456,26 @@ export function mountStage(track: HTMLElement, initial: Settings,
         css.setProperty("--entry", (1-segment(p,.57,.98))*37+"px");
         css.setProperty("--leader", String((1-segment(p,.01,.14))*(1-input.pull)));
         if (p < .5 || flying) {
-            const base = project(r,1,0,0), top = project(r,0,1,0);
+            const base = project(r,1,0,0,basePoint), top = project(r,0,1,0,topPoint);
             const seat = segment(p,4.37,4.55)*(1-segment(p,4.64,4.78));
             const height = 1-.91*seat;
-            shadow.style.transform = "matrix("+[(base.x-x)/100,(base.y-y)/100,(x-top.x)/100,(y-top.y)/100,
-                x-300+scale*(flying ? .105*height : .46),y-300+scale*(flying ? .17*height : .67)].join(",")+")";
+            const left = x-300+scale*(flying ? .105*height : .46);
+            const topEdge = y-300+scale*(flying ? .17*height : .67);
+            shadow.style.transform = "matrix("+(base.x-x)/100+","+(base.y-y)/100+","+
+                (x-top.x)/100+","+(y-top.y)/100+","+left+","+topEdge+")";
         }
         shadow.style.opacity = String(.44*(1-segment(p,.05,.46))+.34*press);
         if (p < 1.44) {
-            const diagram = options.reduced ? pose({ ...input, progress: 1 }) : r;
+            const diagram = options.reduced ? pose(input,stationary,1) : r;
             const partWidth = Math.min(diagram.scale*2.18,w*(r.portrait ? .298 : .192));
-            parts.forEach((button,i) => {
-                const mid = project(diagram,0,0,diagram.z[i]);
+            for (let i=0;i<parts.length;i++) {
+                const button = parts[i];
+                const mid = project(diagram,0,0,diagram.z[i],targetPoint);
                 button.style.left = mid.x+"px";
                 button.style.width = partWidth+"px";
                 button.style.top = diagram.y-diagram.scale*2.1+"px";
                 button.style.height = diagram.scale*4.48+44+"px";
-            });
+            }
             if (options.reduced) {
                 const side = diagram.scale*8.6;
                 stage.style.setProperty("--diagram-size", side+"px");
@@ -466,28 +483,29 @@ export function mountStage(track: HTMLElement, initial: Settings,
             }
         }
         if ((p > 1 && p < 2.22) || options.reduced) {
-            const bench = options.reduced ? pose({ ...input, progress: 2 }) : r;
+            const bench = options.reduced ? pose(input,stationary,2) : r;
             css.setProperty("--dial-scale", String(bench.scale/dialScale));
             css.setProperty("--unit", bench.scale+"px");
             css.setProperty("--axis-x", bench.x+"px");
             css.setProperty("--axis-y", bench.y+"px");
         }
         if ((p >= 2.9 && p < 3.17) || options.reduced) {
-            const rack = options.reduced ? pose({ ...input, progress: 3 }) : r;
+            const rack = options.reduced ? pose(input,stationary,3) : r;
             if (staticPose) {
                 // The still is a 1200 × 1400 crop at 420 px per unit.
-                const corner = project(rack,-1.5,2,-.46);
+                const corner = project(rack,-1.5,2,-.46,targetPoint);
                 const ratio = rack.scale/420;
                 css.setProperty("--rack-size", 1200*ratio+"px auto");
                 css.setProperty("--rack-position", (corner.x-240*ratio)+"px "+(corner.y-250*ratio)+"px");
             }
-            dies.forEach((button,i) => {
+            for (let i=0;i<dies.length;i++) {
+                const button = dies[i];
                 const slot = 2-i;
-                const center = project(rack,-1.52,1.73,rack.z[slot]+rack.slide[slot]);
+                const center = project(rack,-1.52,1.73,rack.z[slot]+rack.slide[slot],targetPoint);
                 button.style.left = center.x+"px";
                 button.style.top = center.y+"px";
                 button.style.width = Math.max(44,rack.scale*.32)+"px";
-            });
+            }
         }
         if (!live || options.reduced) {
             const units = !options.reduced && end ? 8.6 : 5.4;
@@ -575,7 +593,8 @@ export function mountStage(track: HTMLElement, initial: Settings,
     }
     stage.addEventListener("pointermove", e => {
         if (chapter === play || chapter === contact || e.pointerType !== "mouse" || stage.querySelector("dialog[open]")) return;
-        point = { x: e.clientX, y: e.clientY };
+        point.x = e.clientX;
+        point.y = e.clientY;
         tracking = true;
         targetX = clamp(point.x/input.width)*2-1;
         targetY = clamp(point.y/input.height)*2-1;

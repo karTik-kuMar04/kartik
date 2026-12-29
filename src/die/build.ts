@@ -50,10 +50,11 @@ export function makeDie() {
         parts,
         update(r: Pose) {
             root.rotation.set(r.ax,r.ay,r.az,"ZXY");
-            plates.forEach((plate,i) => {
+            for (let i=0;i<plates.length;i++) {
+                const plate = plates[i];
                 plate.position.set(0,0,r.z[i]+r.slide[i]);
                 plate.scale.z = 1+(.289/thickness[i]-1)*r.print;
-            });
+            }
             const end = r.z[0]+.094+.59*r.spread*(1-r.print)+r.print*(.09+r.slide[0]);
             for (const { head,shaft } of rods) {
                 head.position.z = end;
