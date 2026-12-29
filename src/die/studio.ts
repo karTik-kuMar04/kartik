@@ -2,16 +2,16 @@
 export const vertex = `#version 300 es
     layout(location=0) in vec3 position;
     layout(location=1) in vec3 normal;
-    uniform mat4 model;
-    uniform mat3 normalMatrix;
+    uniform mat4 model[10];
+    uniform mat3 normalMatrix[10];
     uniform vec2 origin, scale;
     out vec3 n, part;
     out float front;
     void main() {
-        n = normalMatrix * normal;
+        n = normalMatrix[gl_InstanceID] * normal;
         front = normal.z;
         part = position / 8192.;
-        vec3 world = (model * vec4(part, 1.)).xyz;
+        vec3 world = (model[gl_InstanceID] * vec4(part, 1.)).xyz;
         gl_Position = vec4(origin + world.xy * scale, -world.z / 40., 1.);
     }`;
 

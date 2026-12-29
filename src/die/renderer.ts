@@ -45,7 +45,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error("Studio unavailable");
         gl.useProgram(program);
         const uniform = (name: string) => gl.getUniformLocation(program, name);
-        const model = uniform("model"), normal = uniform("normalMatrix");
+        const model = uniform("model[0]"), normal = uniform("normalMatrix[0]");
         const origin = uniform("origin"), scale = uniform("scale");
         const separation = uniform("separation"), kind = uniform("kind");
         const print = uniform("print"), selected = uniform("selected");
@@ -74,6 +74,22 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         gl.depthFunc(gl.LEQUAL);
         gl.enable(gl.CULL_FACE);
         const die = makeDie();
+        // Group once by geometry and finish. The two dark washers per mount
+        // form the largest batch (10 instances). Reuse matrix storage on every draw.
+        const groups = new Map<number, typeof die.parts>();
+        for (const part of die.parts) {
+            const key = part.geometry * 5 + part.kind;
+            const group = groups.get(key);
+            if (group) group.push(part);
+            else groups.set(key, [part]);
+        }
+        const batches = Array.from(groups.values(), parts => {
+            if (parts.length > 10) throw Error("Die batch exceeds shader capacity");
+            const { geometry, kind, fine } = parts[0];
+            return { geometry, kind, fine, parts,
+                models: new Float32Array(16 * parts.length),
+                normals: new Float32Array(9 * parts.length) };
+        });
         const matrix = new Matrix3();
         return {
             monitor,
@@ -98,17 +114,23 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
                 gl.uniform2f(scale, 2*p.scale/w, 2*p.scale/h);
                 gl.uniform1f(separation, p.spread);
                 die.update(p);
-                for (const part of die.parts) {
-                    const { mesh, geometry } = part;
-                    if (part.fine && moving && (compact || monitor.tier !== "high") && p.scale < settings.fineScale) continue;
-                    if (!mesh.visible || !mesh.parent?.visible) continue;
-                    gl.uniformMatrix4fv(model, false, mesh.matrixWorld.elements);
-                    gl.uniformMatrix3fv(normal, false, matrix.getNormalMatrix(mesh.matrixWorld).elements);
-                    gl.uniform1i(kind, part.kind);
+                for (const { geometry, kind: material, fine, parts, models, normals } of batches) {
+                    if (fine && moving && (compact || monitor.tier !== "high") && p.scale < settings.fineScale) continue;
+                    let instances = 0;
+                    for (const { mesh } of parts) {
+                        if (!mesh.visible || !mesh.parent?.visible) continue;
+                        mesh.matrixWorld.toArray(models, instances*16);
+                        matrix.getNormalMatrix(mesh.matrixWorld).toArray(normals, instances*9);
+                        instances++;
+                    }
+                    if (!instances) continue;
+                    gl.uniformMatrix4fv(model, false, models);
+                    gl.uniformMatrix3fv(normal, false, normals);
+                    gl.uniform1i(kind, material);
                     gl.uniform1f(print, geometry < 3 ? p.print : 0);
                     gl.uniform1f(selected, geometry < 3 ? p.dies[2-geometry] : 0);
                     gl.bindVertexArray(arrays[geometry]);
-                    gl.drawElements(gl.TRIANGLES, counts[geometry], gl.UNSIGNED_SHORT, 0);
+                    gl.drawElementsInstanced(gl.TRIANGLES, counts[geometry], gl.UNSIGNED_SHORT, 0, instances);
                 }
                 return !gl.isContextLost();
             },
