@@ -1,5 +1,5 @@
 import { contacts } from "../data/content";
-import { Arrow, Replay, Ticks } from "./Icons";
+import { Arrow } from "./Icons";
 import type { Print } from "./registration";
 import s from "./Contact.module.css";
 
@@ -9,10 +9,7 @@ type Props = {
     edition: () => void;
     reduced: boolean;
     print: Print;
-    index: () => void;
-    replay: () => void;
     beginning: () => void;
-    back: () => void;
 };
 
 export function Addresses() {
@@ -29,14 +26,10 @@ export function Addresses() {
     );
 }
 
-export function Contact({ active, edition, night, reduced, print, index, replay, beginning, back }: Props) {
+export function Contact({ active, edition, night, reduced, print, beginning }: Props) {
     const hidden = !active && !reduced;
     return (
         <section data-contact="" className={s.contact} data-motion="stock write relief sign period" inert={hidden} aria-hidden={hidden} aria-labelledby="contact-title">
-            {reduced && <header>
-                <button onClick={index}><Ticks/>06 / Contact</button>
-                <button onClick={index}>Index +</button>
-            </header>}
             <div className={s.mark} data-night={night}>
                 <div className={s.relief} style={{ rotate: print.lastOffset*.32+"deg" }}/>
                 <button className={s.period} aria-label="Open your print" aria-haspopup="dialog" onClick={edition}>
@@ -48,14 +41,9 @@ export function Contact({ active, edition, night, reduced, print, index, replay,
                 <h2 id="contact-title" tabIndex={-1}>Write to <i>Kartik.</i></h2>
                 <Addresses/>
                 <div className={s.actions}>
-                    <button onClick={replay}><Replay/><span>Replay experience</span></button>
-                    <button onClick={beginning}>Return to beginning</button>
+                    <button onClick={beginning}><Arrow back/> Back to cover</button>
                 </div>
             </div>
-            {reduced && <footer>
-                <button onClick={back}><Arrow back/> Play</button>
-                <span>K, in Parts  /  06</span>
-            </footer>}
         </section>
     );
 }

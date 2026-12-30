@@ -1,5 +1,5 @@
 import { work } from "../data/content";
-import { Arrow, Ticks } from "./Icons";
+import { Arrow } from "./Icons";
 import s from "./Work.module.css";
 
 type Props = {
@@ -7,14 +7,10 @@ type Props = {
     select: (index: number) => void;
     active: boolean;
     reduced: boolean;
-    index: () => void;
-    back: () => void;
-    play: () => void;
     inspect: () => void;
-    narrate: boolean;
 };
 
-export function Work({ selected, select, active, reduced, index, back, play, inspect, narrate }: Props) {
+export function Work({ selected, select, active, reduced, inspect }: Props) {
     const title = work[selected].title;
     const split = title.lastIndexOf(" ") + 1;
     return (
@@ -26,10 +22,6 @@ export function Work({ selected, select, active, reduced, index, back, play, ins
                 select(next);
                 event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-title]")[next].focus({ preventScroll: true });
             }}>
-            {reduced && <header>
-                <button onClick={index}><Ticks/>04 / Work</button>
-                <button onClick={index}>Index +</button>
-            </header>}
             <div className={s.intro}>
                 <p className={s.label}>{work[selected].date}  /  0{selected+1} of 0{work.length}</p>
                 <h2 id="work-title" tabIndex={-1} aria-live="polite" aria-atomic="true">
@@ -52,11 +44,6 @@ export function Work({ selected, select, active, reduced, index, back, play, ins
                     </button>
                 ))}
             </div>
-            {reduced && <footer>
-                <button onClick={back}><Arrow back/> Tools</button>
-                {narrate && <p>Choose a title.</p>}
-                <button onClick={play}>Play <Arrow/></button>
-            </footer>}
         </section>
     );
 }

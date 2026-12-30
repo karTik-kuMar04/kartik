@@ -27,6 +27,7 @@ type Props = {
     change: (visit: Visit) => void;
     onClose: () => void;
     onPanel: (panel: Panel) => void;
+    onRestart: () => void;
     onReplay: () => void;
     onInspect: (layer: number) => void;
     seek: (to: Chapter) => void;
@@ -111,22 +112,22 @@ export function Inspector(props: Props) {
                         )}
                     </nav>
                     <div className={s.journey}>
-                        <button onClick={props.onReplay}><Replay/>{continuous ? "Replay opening" : "Reset to cover"}</button>
+                        <div>
+                            {continuous && <button onClick={props.onReplay}><Replay/>Replay opening</button>}
+                            <button onClick={props.onRestart}><Replay/>Start over at cover</button>
+                            <span>{continuous ? "Both clear your marks" : "Clears your marks"}</span>
+                        </div>
                         <span>{visit.inspected.length} / {layers.length} inspected</span>
                     </div>
                     <button className={s.edition} onClick={() => onPanel("Your print")}>
                         Your print <span>{marks(visit).filter(Boolean).length} / 3 marks</span><Arrow diagonal/>
                     </button>
-                    <nav className={s.shortcuts} aria-label="Portfolio shortcuts">
-                        <button onClick={explore}>Work <Arrow diagonal/></button>
-                        <button onClick={finish}>Contact <Arrow diagonal/></button>
-                    </nav>
                     <div className={s.options}>
                         <button onClick={() => change({ ...visit, guide: !visit.guide })} aria-pressed={visit.guide}>
-                            Pin <span>{visit.guide ? "Visible" : "Minimized"}</span>
+                            Pin <span>{visit.guide ? "On" : "Off"}</span>
                         </button>
                         <button onClick={() => change({ ...visit, narration: !visit.narration })} aria-pressed={visit.narration}>
-                            Narration <span>{visit.narration ? "On" : "Off"}</span>
+                            Pin captions <span>{visit.narration ? "On" : "Off"}</span>
                         </button>
                         <button onClick={() => change({ ...visit, motion: !reduced })} aria-pressed={reduced}>
                             Reduce motion <span>{reduced ? "On" : "Off"}</span>

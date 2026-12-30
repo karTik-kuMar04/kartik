@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { layers, matches, search, terms } from "../data/content";
-import { Arrow, Draft, Ticks } from "./Icons";
+import { Arrow, Draft } from "./Icons";
 import s from "./Tools.module.css";
 
 type Props = {
@@ -10,12 +10,9 @@ type Props = {
     edition: () => void;
     active: boolean;
     reduced: boolean;
-    back: () => void;
-    index: () => void;
-    narrate: boolean;
 };
 
-export function Tools({ step, select, found, edition, active, reduced, back, index, narrate }: Props) {
+export function Tools({ step, select, found, edition, active, reduced }: Props) {
     const [detail, setDetail] = useState(false);
     const [term, setTerm] = useState<typeof terms[number]>(terms[0]);
     const results = matches(term);
@@ -30,10 +27,6 @@ export function Tools({ step, select, found, edition, active, reduced, back, ind
     return (
         <section className={s.tools} data-motion="unit axis-x axis-y dial-scale station plan trace copy-in" aria-labelledby="tools-title" inert={!active && !reduced}
             data-found={hiddenPin} data-station={station} data-step={step}>
-            {reduced && <header>
-                <button onClick={index}><Ticks/>03 / Tools</button>
-                <button onClick={index}>Index +</button>
-            </header>}
             <div className={s.drawing} aria-hidden>
                 <Draft/>
             </div>
@@ -67,7 +60,6 @@ export function Tools({ step, select, found, edition, active, reduced, back, ind
                 </button>
                 <div className={s.actions}>
                     <button onClick={() => go((step+1)%search.length)}>{tool.next}<Arrow/></button>
-                    <button onClick={back}>Anatomy <Arrow back/></button>
                 </div>
             </div>
             <div className={s.labels} role="group" aria-label="Choose a tool">
@@ -79,7 +71,6 @@ export function Tools({ step, select, found, edition, active, reduced, back, ind
                     </button>
                 ))}
             </div>
-            {reduced && narrate && <p className={s.pinNote}><i>Pin</i> / “{tool.note}”</p>}
         </section>
     );
 }
