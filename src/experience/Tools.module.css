@@ -78,10 +78,10 @@
 }
 .actions button { display: flex; align-items: center; gap: .65em; }
 .actions button:first-child { text-decoration: underline; text-underline-offset: .34em; }
-.actions button:last-child { font-size: .875em; flex-direction: row-reverse; }
+.actions { justify-content: flex-end; }
 .actions svg { width: 1.55em; transition: transform var(--response); }
 .actions button:hover svg { transform: translateX(.2em); }
-.actions button:last-child:hover svg { transform: translateX(-.2em); }
+
 .labels {
     position: absolute;
     left: var(--dial-x);
@@ -127,7 +127,9 @@
     background: #ff5136;
     box-shadow: 0 0 0 2px var(--cream), 0 0 0 6px #ff563c59;
 }
-.labels button[aria-pressed=true] b, .labels button:hover b { text-decoration: underline; text-underline-offset: .2em; }
+.labels b { text-decoration: underline 1px; text-underline-offset: .22em; }
+.labels button[aria-pressed=true] b { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.labels button:hover b { text-underline-offset: .32em; }
 :global([data-reduced=true]) .tools {
     transform: translateY(200%);
     --copy-in: 0px !important;
@@ -264,3 +266,9 @@
 .tools.tools { --label: var(--control); }
 .tools .notes p { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
 .tools .pinNote { font: var(--quote); }
+@media (max-aspect-ratio: 93/100) {
+    .notes .sample { margin-top: .4svh; }
+    .notes .legend { margin: 1.4svh 0 .65svh; padding-top: .8svh; }
+    .notes .actions { margin: 0; }
+}
+.notes .sample select, .notes .detail { min-height: 44px; }

@@ -201,7 +201,7 @@
     :global([data-reduced=false]) .relief { transition: filter var(--response); }
 }
 :global([data-reduced=false][data-finishing=true]) .period { visibility: hidden; }
-.period:focus-visible::before, .period:hover::before {
+.period::before {
     content: "Your print";
     position: absolute;
     bottom: calc(100% + 14px);
@@ -228,3 +228,16 @@
 
 .contact .kicker { font-size: var(--control); }
 .addresses.addresses ul { font: var(--body)/1.55 var(--sans); }
+.addresses a { gap: 4px; text-decoration-thickness: 1px; margin: 0; }
+.addresses li:not(:last-child)::after { display: none; }
+.addresses ul { column-gap: 1.25em; }
+@media (max-width: 600px) {
+    .addresses ul { justify-content: space-between; column-gap: .25em; }
+    .addresses a { gap: 2px; }
+    .addresses svg { width: 10px; }
+}
+@media (max-width: 370px) {
+    .addresses ul { display: grid; grid-template-columns: max-content max-content; column-gap: 1.6em; }
+    .contact .actions { margin-top: .5svh; }
+}
+.period::before { bottom: calc(100% + 9px); font-size: var(--control); }

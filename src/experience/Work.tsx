@@ -1,3 +1,4 @@
+import { Key } from "./Key";
 import { work } from "../data/content";
 import { Arrow } from "./Icons";
 import s from "./Work.module.css";
@@ -16,6 +17,7 @@ export function Work({ selected, select, active, reduced, inspect }: Props) {
     return (
         <section className={s.work} data-motion="proof rack-size rack-position" aria-labelledby="work-title" inert={!active && !reduced} data-project={selected}
             onKeyDown={event => {
+                if (!(event.target instanceof Element && event.target.closest("[data-title], [data-die]"))) return;
                 if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                 event.preventDefault();
                 const next = (selected + (event.key === "ArrowRight" ? 1 : -1) + work.length) % work.length;
@@ -27,7 +29,7 @@ export function Work({ selected, select, active, reduced, inspect }: Props) {
                 <h2 id="work-title" tabIndex={-1} aria-live="polite" aria-atomic="true">
                     <span key={title}>{title.slice(0,split)}<i>{title.slice(split)}</i></span>
                 </h2>
-                <button className={s.inspect} aria-haspopup="dialog" onClick={inspect}><Arrow/><span>Open proof</span></button>
+                <Key primary aria-haspopup="dialog" onClick={inspect}>Open proof <Arrow/></Key>
             </div>
             <div className={s.rack} role="group" aria-label="Slide or select a die">
                 {work.map(({ title }, i) => (
@@ -40,7 +42,7 @@ export function Work({ selected, select, active, reduced, inspect }: Props) {
             <div className={s.list} role="group" aria-label="Project titles">
                 {work.map(({ title }, i) => (
                     <button key={title} data-title={i} aria-pressed={selected === i} onClick={() => select(i)}>
-                        <small>0{i+1}</small>{title}{selected === i && <Arrow/>}
+                        <small>0{i+1}</small>{title}
                     </button>
                 ))}
             </div>

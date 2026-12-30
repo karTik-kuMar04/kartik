@@ -207,3 +207,22 @@
 .sheet { scroll-padding-top: 48px; }
 .sheet .journey span { font-size: var(--control); }
 .sheet :is(.proof,.quick) :is(p,li), .sheet .sources a { font-size: var(--body); line-height: 1.55; letter-spacing: normal; }
+.sheet .proofActions { justify-content: flex-end; }
+.sheet :is(.chapters,.quick,.edition) svg[width="40"] { width: 1.5em; }
+.engineering summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.engineering summary::-webkit-details-marker { display: none; }
+.engineering summary::after { content: "+"; color: var(--red); font: 1.4rem var(--mono); }
+.engineering[open] summary::after { content: "−"; }
+.sheet .journey { gap: 1em; }
+.sheet .journey > span { text-align: right; }
+.sheet .sources a { text-decoration-thickness: 1px; }
+.sheet .topLine { margin-bottom: 1px; }
+@media (max-width: 400px) {
+    .sheet .quick button span { gap: .35em; }
+    .sheet .quick button { font-size: var(--body); }
+}

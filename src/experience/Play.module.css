@@ -343,3 +343,23 @@
 
 .play .description { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
 .play .magnify { font-size: max(12px, 1.25vw); }
+.magnify::before {
+    content: "Inspect ink";
+    position: absolute;
+    right: 115%;
+    color: var(--ink);
+    background: var(--paper);
+    padding: .2em .45em;
+    font: var(--control) var(--mono);
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+.loupe[aria-pressed=true] .lens::after {
+    content: "Tap again to close";
+    position: absolute;
+    bottom: 14%;
+    color: var(--cream);
+    background: var(--ink);
+    font: .75rem var(--mono);
+    padding: 3px 5px;
+}

@@ -1,3 +1,4 @@
+import { Key } from "./Key";
 import { contacts } from "../data/content";
 import { Arrow } from "./Icons";
 import type { Print } from "./registration";
@@ -18,7 +19,9 @@ export function Addresses() {
             <ul>
                 {contacts.map(({ title, href }) => (
                     <li key={title}>
-                        <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">{title}</a>
+                        <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
+                            {title}{href.startsWith("https:") && <Arrow diagonal/>}{href.endsWith(".pdf") && " (PDF)"}
+                        </a>
                     </li>
                 ))}
             </ul>
@@ -41,7 +44,7 @@ export function Contact({ active, edition, night, reduced, print, beginning }: P
                 <h2 id="contact-title" tabIndex={-1}>Write to <i>Kartik.</i></h2>
                 <Addresses/>
                 <div className={s.actions}>
-                    <button onClick={beginning}><Arrow back/> Back to cover</button>
+                    <Key onClick={beginning}><Arrow back/> Back to cover</Key>
                 </div>
             </div>
         </section>

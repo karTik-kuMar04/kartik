@@ -1,6 +1,7 @@
+import { Key } from "./Key";
 import { useState } from "react";
 import { layers, matches, search, terms } from "../data/content";
-import { Arrow, Draft } from "./Icons";
+import { Arrow, Draft, Replay } from "./Icons";
 import s from "./Tools.module.css";
 
 type Props = {
@@ -49,17 +50,17 @@ export function Tools({ step, select, found, edition, active, reduced }: Props) 
                         </select>
                     </label>
                     {hiddenPin ? <button className={s.discovery} aria-haspopup="dialog" onClick={edition}>
-                        Pin found <Arrow diagonal/>
+                        View Pin on print
                     </button> : <output aria-label="Search example">{step === 3 ? results.join(", ") || "No matches" :
                         step === 2 ? results.length + (results.length === 1 ? " match" : " matches") :
-                        step === 1 ? "query = “" + term + "”" : "Local example"}</output>}
+                        step === 1 ? "query = “" + term + "”" : "In-browser demo"}</output>}
                 </div>
-                <button className={s.detail} aria-pressed={detail} onClick={() => setDetail(!detail)}>
+                <Key className={s.detail} aria-pressed={detail} onClick={() => setDetail(!detail)}>
                     <span aria-hidden>{detail ? "−" : "+"}</span>
-                    {detail ? "Back to " + tool.title : (step === 2 ? "Compare " : "With ") + tool.partner}
-                </button>
+                    {detail ? "Show " + tool.title + " explanation" : step === 2 ? "Compare MongoDB" : "How " + tool.partner + " helps"}
+                </Key>
                 <div className={s.actions}>
-                    <button onClick={() => go((step+1)%search.length)}>{tool.next}<Arrow/></button>
+                    <Key primary onClick={() => go((step+1)%search.length)}>{tool.next}{step === 3 ? <Replay/> : <Arrow/>}</Key>
                 </div>
             </div>
             <div className={s.labels} role="group" aria-label="Choose a tool">

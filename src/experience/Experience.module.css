@@ -413,7 +413,7 @@
     right: var(--gutter);
     transition: opacity var(--response);
 }
-.resume svg { width: 1.5em; transform: rotate(90deg); }
+.resume svg { width: 1.5em; transform: none; }
 .resume:hover { text-decoration: underline; text-underline-offset: .3em; }
 .track[data-release=true][data-moving=false] .note { opacity: 1; }
 .track[data-moving=true][data-reduced=false] .note,
@@ -670,3 +670,10 @@
     .cover .pull { bottom: 2svh; }
 }
 
+.destinations { justify-content: space-between; gap: 4px; }
+@media (max-width: 420px) {
+    .destinations button[data-key] { padding-inline: .45em; gap: .35em; letter-spacing: 0; }
+}
+@media (max-width: 350px) {
+    .destinations button[data-key] svg { width: 1em; }
+}

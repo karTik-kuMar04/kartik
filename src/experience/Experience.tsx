@@ -1,5 +1,6 @@
 "use client";
 
+import { Key } from "./Key";
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { layers, search, work } from "../data/content";
 import { Arrow, cursors, Leader, Shadow, Ticks } from "./Icons";
@@ -143,9 +144,7 @@ export function Experience() {
                     <p className={s.role}>Full Stack Developer</p>
                     <h1 id="name" tabIndex={-1}>Kartik<br/><i>Kumar</i></h1>
                     <div className={s.pull}>
-                        <button className={s.action} onClick={() => seek(anatomy)}>
-                            <Arrow /><span>Pull the pin</span>
-                        </button>
+                        <Key primary onClick={() => seek(anatomy)}>Pull the pin <Arrow/></Key>
                         <span className={s.hint}>Or scroll to open</span>
                     </div>
                 </section>
@@ -160,9 +159,9 @@ export function Experience() {
                     <span className={s.leader} data-motion="leader" aria-hidden><span>Pin</span><Leader /></span>
                 </button>
                 {current === release && (
-                    <button data-continue="" className={s.resume} onClick={() => seek(anatomy)}>
+                    <Key primary data-continue="" className={s.resume} onClick={() => seek(anatomy)}>
                         Open layers <Arrow/>
-                    </button>
+                    </Key>
                 )}
                 <div className={s.plates} data-motion="inside" inert={!open && !reduced} role="group" aria-label="Inspect a layer">
                     {layers.map(({title}, i) =>
@@ -179,12 +178,12 @@ export function Experience() {
                         <p>{active.description}</p>
                         <div className={s.tool}><span>0{layer+1} </span>{active.title} / {active.tool}
                             {inspected.length === layers.length &&
-                                <button aria-haspopup="dialog" onClick={edition}>Your print <Arrow diagonal/></button>}
+                                <Key aria-haspopup="dialog" onClick={edition}>Your print</Key>}
                         </div>
                     </div>
                     <div className={s.destinations}>
-                        <button className={s.action} onClick={() => seek(tools)}><span>Trace a search</span><Arrow/></button>
-                        <button className={s.rewind} onClick={() => seek(cover)}><Arrow back/>Reassemble</button>
+                        <Key onClick={() => seek(cover)}><Arrow back/> Reassemble</Key>
+                        <Key primary onClick={() => seek(tools)}>Trace a search <Arrow/></Key>
                     </div>
                 </section>
                 <Tools key={run} step={step} select={value => { if (value !== step) sound.play("tick"); setStep(value); }}

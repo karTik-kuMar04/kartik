@@ -87,3 +87,11 @@
     .entry { padding-block: 1.15dvh; }
     .heading { margin: 2dvh 0; }
 }
+.tuner p { margin-bottom: .7em; }
+.entry small { display: block; margin-top: .45em; font: var(--control) var(--mono); text-transform: uppercase; }
+.entry svg { width: 24px; }
+.heading { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 470px) {
+    .heading { position: sticky; top: 44px; z-index: 1; padding-block: 10px; background: var(--sheet); }
+    .heading button[data-key] { padding-inline: .65em; }
+}

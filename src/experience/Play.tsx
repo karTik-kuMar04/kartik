@@ -1,3 +1,4 @@
+import { Key } from "./Key";
 import { memo, useRef, useState, type CSSProperties } from "react";
 import { Arrow, PrintArtwork, Replay } from "./Icons";
 import { axes, limit, registered, type Adjustment, type Axis, type Print } from "./registration";
@@ -57,10 +58,10 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
                 <span className={s.pin} data-down={!print.horizontal} data-right={!print.vertical}/>
             </div>
             <div className={s.console}>
-                <p className={s.eyebrow}>Print lab  /  {done ? "Proof ready" : "15 sec"}</p>
+                <p className={s.eyebrow}>Print lab  /  {done ? "Proof ready" : "About 15 sec"}</p>
                 <h2 id="play-title" tabIndex={-1}>{done ? <>In <i>register.</i></> : <>Line it <i>up.</i></>}</h2>
                 <p className={s.description} role="status">
-                    {done ? "Two inks, one crisp K." :
+                    {done ? (print.skipped ? "Proof ready. Align by hand to earn the mark." : "Two inks, one crisp K.") :
                         print.horizontal === 0 ? "Cyan locked. Center red." :
                         print.vertical === 0 ? "Red locked. Center cyan." :
                         "Slide both inks to zero."}
@@ -105,10 +106,13 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
                     })}
                 </div>
                 <div className={s.actions}>
-                    <button onClick={() => update({ type: done ? "restart" : "skip" })}>
-                        {done ? <Replay/> : <Arrow/>}<span>{done ? "Play again" : "Skip to proof"}</span>
-                    </button>
-                    {done ? <button aria-haspopup="dialog" onClick={edition}>Your print <Arrow diagonal/></button> : <button onClick={() => update({ type: "restart" })}>Shuffle</button>}
+                    {done ? <>
+                        <Key onClick={() => update({ type: "restart" })}><Replay/>Play again</Key>
+                        <Key primary aria-haspopup="dialog" onClick={edition}>Your print</Key>
+                    </> : <>
+                        <Key onClick={() => update({ type: "restart" })}>Shuffle pattern</Key>
+                        <Key onClick={() => update({ type: "skip" })}>Skip to proof <Arrow/></Key>
+                    </>}
                 </div>
             </div>
         </section>

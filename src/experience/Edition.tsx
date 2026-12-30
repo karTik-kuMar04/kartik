@@ -1,3 +1,4 @@
+import { Key } from "./Key";
 import { useRef } from "react";
 import { impressions } from "../data/content";
 import { Arrow, Impression, PrintSheet } from "./Icons";
@@ -11,10 +12,11 @@ export function Engraver({ project, spacing, tune }: Proof & { tune: (n: number)
     return (
         <div className={s.tuner}>
             <Impression index={project} spacing={spacing}/>
-            <label htmlFor="spacing">Angle between lines <span>{engravingStep(project,spacing).toFixed(2)}°</span></label>
+            <p id="pattern-hint">Adjust the engraved lines. Use in Play carries this pattern into the print lab.</p>
+            <label htmlFor="spacing">Pattern angle <span>{engravingStep(project,spacing).toFixed(2)}°</span></label>
             <div>
                 <button aria-label="Decrease angle" disabled={spacing === -12} onClick={() => tune(spacing-1)}>−</button>
-                <input id="spacing" type="range" min="-12" max="12" value={spacing}
+                <input aria-describedby="pattern-hint" id="spacing" type="range" min="-12" max="12" value={spacing}
                     aria-valuetext={engravingStep(project,spacing).toFixed(2)+" degrees"}
                     onChange={event => tune(event.currentTarget.valueAsNumber)}/>
                 <button aria-label="Increase angle" disabled={spacing === 12} onClick={() => tune(spacing+1)}>+</button>
@@ -50,7 +52,7 @@ export function Edition({ project, spacing, visit, go, night, setNight }: Editio
         <section className={s.edition}>
             <div className={s.heading}>
                 <h2 id="index-title" tabIndex={-1}>Your <i>print.</i></h2>
-                <button onClick={save}>Save SVG <Arrow diagonal/></button>
+                <Key primary onClick={save}>Save SVG <span aria-hidden>↓</span></Key>
             </div>
             <div className={s.sheet} ref={paper}>
                 <PrintSheet project={project} spacing={spacing} marks={found} night={night}/>
@@ -63,7 +65,7 @@ export function Edition({ project, spacing, visit, go, night, setNight }: Editio
             </div>
             {impressions.map(({ title, hint, found: note }, i) =>
                 <button className={s.entry} key={title} data-found={found[i]} onClick={() => go(stops[i])}>
-                    <span><b>{title}</b> {found[i] ? note : hint}</span><Arrow diagonal/>
+                    <span><b>{title}</b> {found[i] ? note : hint} <small>{stops[i].title}</small></span><Arrow/>
                 </button>
             )}
         </section>

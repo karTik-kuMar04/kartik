@@ -145,3 +145,12 @@
 .work[data-project="0"] { --rack-image: var(--still-work-0); }
 .work[data-project="1"] { --rack-image: var(--still-work-1); }
 .work[data-project="2"] { --rack-image: var(--still-work-2); }
+.list button[aria-pressed=true]::after {
+    content: "";
+    margin-left: auto;
+    width: .6em;
+    height: .6em;
+    background: currentColor;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #fff4e43d;
+}
