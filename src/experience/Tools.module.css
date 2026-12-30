@@ -102,7 +102,7 @@
 .labels button:first-of-type { top: calc(-1 * var(--step)); transform: translateY(calc(-50% - var(--travel))); }
 .labels button:last-child { top: var(--step); transform: translateY(calc(-50% + var(--travel))); }
 .labels span, .labels b { display: block; }
-.labels b { font: clamp(1.2rem,2vw,2.65rem)/1.35 Arial,sans-serif; letter-spacing: -.04em; }
+.labels b { font: clamp(1.2rem,2vw,2.65rem)/1.35 var(--sans); letter-spacing: -.04em; }
 .labels button::before {
     content: "";
     position: absolute;
@@ -260,3 +260,7 @@
 }
 :global([data-reduced=false]) .tools[data-found=true] .drawing svg { animation: turn .78s cubic-bezier(.18,.74,.24,1); }
 @keyframes turn { from { rotate: -90deg; } }
+
+.tools.tools { --label: var(--control); }
+.tools .notes p { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
+.tools .pinNote { font: var(--quote); }

@@ -14,7 +14,17 @@
     src: url(/fonts/plex.woff2) format("woff2");
     font-display: swap;
 }
+@font-face {
+    font-family: "Instrument Sans";
+    src: url(/fonts/instrument.woff2) format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
 :root {
+    --sans: "Instrument Sans", Arial, sans-serif;
+    --body: 1.0625rem;
+    --control: clamp(.75rem, 1vw, .875rem);
+    --quote: italic clamp(1.375rem, 1.85vw, 1.75rem)/1.15 var(--title);
     --paper: #e7d4c1;
     --ink: #191612;
     --metal: #b9b2a9;
@@ -27,7 +37,7 @@
     --response: 180ms cubic-bezier(.18,.74,.24,1);
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.4 Arial, sans-serif; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.4 var(--sans); }
 button, a { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
 a { text-decoration: none; }
@@ -45,4 +55,57 @@ svg { display: block; flex-shrink: 0; }
     --draft-grid: linear-gradient(#daeaff13 1px, transparent 1px),
         linear-gradient(90deg, #daeaff13 1px, transparent 1px);
     --grid-spacing: clamp(20px,2.15vw,40px);
+}
+@media (min-width: 768px) {
+    :root { --body: 1.125rem; }
+}
+:is(button, a, select, input, summary) {
+    min-width: 44px;
+    min-height: 44px;
+    scroll-margin-block: 56px 12px;
+}
+:is(button, a, select, input, summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+:is(button, a, summary):active:not(:disabled) { opacity: .78; }
+button[data-key][data-key] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7em;
+    padding: 0 .24em;
+    font: 500 var(--control)/1.25 var(--mono);
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+button[data-key][data-key] svg { width: 1.45em; height: 1em; }
+button[data-key=primary][data-key] {
+    border: 1px solid color-mix(in srgb, currentColor 64%, transparent);
+    border-radius: 3px;
+    padding-inline: 1em;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    box-shadow: inset 0 -3px #0001;
+}
+button[data-key=primary]::before {
+    content: "";
+    width: .8em;
+    height: .8em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #ffb39a, #ff4928 28%, #c2220b 64%, #761709);
+    box-shadow: 0 0 0 1px #fff7, 1px 2px 2px #0004;
+    transition: transform var(--response);
+}
+button[data-key=primary]:hover::before { transform: translateX(.28em); }
+button[data-key=primary]:active::before { transform: translate(.28em, 1px) scale(.78); box-shadow: inset 1px 2px 3px #0008; }
+button[data-key=secondary], nav[aria-label="Quick access"] button {
+    background: repeating-linear-gradient(90deg,currentColor 0 1px, transparent 1px 5px) left bottom 5px / 0 4px no-repeat;
+    transition: background-size var(--response), color var(--response);
+}
+button[data-key=secondary]:is(:hover,:focus-visible), nav[aria-label="Quick access"] button:is(:hover,:focus-visible) { background-size: 100% 4px; }
+[data-reduced=true] button[data-key=primary]::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+    button[data-key=primary]:hover::before { transform: none; }
 }

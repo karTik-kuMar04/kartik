@@ -88,7 +88,7 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    font: clamp(1rem,1.6vw,1.9rem)/1.42 Arial,sans-serif;
+    font: clamp(1rem,1.6vw,1.9rem)/1.42 var(--sans);
     letter-spacing: -.035em;
 }
 .addresses li:not(:last-child)::after { content: "/"; padding-inline: .8em; color: #6f5c4b; }
@@ -225,3 +225,6 @@
     opacity: .09;
 }
 :global([data-quality=low]) .contact .relief { transition: none; }
+
+.contact .kicker { font-size: var(--control); }
+.addresses.addresses ul { font: var(--body)/1.55 var(--sans); }

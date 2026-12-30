@@ -51,7 +51,7 @@
     padding: .8rem 0;
     border-top: var(--rule);
     text-align: left;
-    font-size: .98rem;
+    font-size: var(--body); line-height: 1.55;
 }
 .entry b { display: block; font-size: 1.18rem; letter-spacing: -.025em; font-weight: normal; }
 .entry::before {

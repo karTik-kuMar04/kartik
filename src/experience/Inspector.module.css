@@ -51,7 +51,7 @@
     z-index: 1;
     background-color: var(--sheet);
 }
-.topLine button:last-child span { font: 1.6rem/1 Arial,sans-serif; }
+.topLine button:last-child span { font: 1.6rem/1 var(--sans); }
 .heading {
     padding: clamp(18px, 3.3dvh, 48px) 0;
     align-items: end;
@@ -203,3 +203,7 @@
     .proofNumber span { display: none; }
     .proofActions button { gap: .3em; font-size: .93rem; }
 }
+
+.sheet { scroll-padding-top: 48px; }
+.sheet .journey span { font-size: var(--control); }
+.sheet :is(.proof,.quick) :is(p,li), .sheet .sources a { font-size: var(--body); line-height: 1.55; letter-spacing: normal; }

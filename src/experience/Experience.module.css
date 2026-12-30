@@ -115,7 +115,7 @@
 .header button:hover, .footer button:hover, .action:hover { color: var(--red); }
 .track[data-ink=light] :is(.header,.footer,.anatomy) button:hover { color: var(--accent); }
 .note {
-    font: clamp(1rem,1.4vw,1.5rem)/1.4 Arial,sans-serif;
+    font: clamp(1rem,1.4vw,1.5rem)/1.4 var(--sans);
     text-transform: none;
     letter-spacing: -.025em;
     opacity: 0;
@@ -149,7 +149,7 @@
 .cover h1 i { margin-left: -.047em; }
 .cover h1:focus, .anatomy h2:focus { outline: none; }
 .pull { position: absolute; left: 0; top: 87%; }
-.action { gap: .85em; letter-spacing: -.025em; font: clamp(1.15rem,1.64vw,1.9rem)/1.38 Arial,sans-serif; }
+.action { gap: .85em; letter-spacing: -.025em; font: clamp(1.15rem,1.64vw,1.9rem)/1.38 var(--sans); }
 .action span { border-bottom: 1px solid; padding-bottom: 3px; }
 .action svg { width: 1.68em; transition: transform var(--response); }
 .action:hover svg { transform: translateX(.32em); }
@@ -629,3 +629,8 @@
         --still-work-2: url(/stills/mobile/work-2.webp);
     }
 }
+
+.track .role, .track .anatomy p { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
+.track .tool button { font-size: var(--control); }
+.track .footer .note, .track[data-open=false] .footer .note { font: var(--quote); letter-spacing: -.015em; }
+.footer .note i { font: inherit; }
