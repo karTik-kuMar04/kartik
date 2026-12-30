@@ -1,4 +1,3 @@
-import { Key } from "./Key";
 import { useLayoutEffect, useRef } from "react";
 import { layers, search, work } from "../data/content";
 import { Arrow, Engraving, Replay } from "./Icons";
@@ -28,7 +27,6 @@ type Props = {
     change: (visit: Visit) => void;
     onClose: () => void;
     onPanel: (panel: Panel) => void;
-    onRestart: () => void;
     onReplay: () => void;
     onInspect: (layer: number) => void;
     seek: (to: Chapter) => void;
@@ -63,7 +61,7 @@ export function Inspector(props: Props) {
                 <div className={s.topLine}>
                     <span>K, in Parts</span>
                     <SoundButton sound={props.sound}/>
-                    <Key onClick={onClose}>Close <span aria-hidden>×</span></Key>
+                    <button onClick={onClose}>Close <span aria-hidden>×</span></button>
                 </div>
                 {panel === "Your print" ? (
                     <Edition night={props.night} setNight={props.setNight} project={props.plate} spacing={props.spacing[props.plate]} visit={visit}
@@ -85,14 +83,15 @@ export function Inspector(props: Props) {
                         </details>
                         <Engraver project={props.project} spacing={props.spacing[props.project]} tune={angle => { props.tune(angle); props.sound.play("tick"); }}/>
                         <div className={s.proofActions}>
-                            <Key primary onClick={props.printProof}>Use in Play <Arrow/></Key>
+                            <button onClick={props.printProof}>Use in Play <Arrow diagonal/></button>
+                            <button onClick={onClose}><Arrow back/> Back to Work</button>
                         </div>
                     </section>
                 ) : <div className={s.heading}>
                     <h2 id="index-title" tabIndex={-1}>{panel}</h2>
-                    <Key onClick={() => onPanel(index ? "Quick view" : "Index")}>
-                        {index ? <>Quick view <Arrow/></> : <><Arrow back/> Index</>}
-                    </Key>
+                    <button onClick={() => onPanel(index ? "Quick view" : "Index")}>
+                        {index ? "Quick view" : "Index"} <Arrow diagonal/>
+                    </button>
                 </div>}
                 {index && <>
                     <nav className={s.chapters} aria-label="Available chapters">
@@ -107,27 +106,27 @@ export function Inspector(props: Props) {
                                 <span className={s.number}>{item.number}</span>
                                 <Engraving position={item.progress}/>
                                 <span className={s.name}>{item.title}</span>
-                                {item === chapter ? <span className={s.marker} aria-hidden/> : <Arrow/>}
+                                {item === chapter ? <span className={s.marker} aria-hidden/> : <Arrow diagonal/>}
                             </a>
                         )}
                     </nav>
                     <div className={s.journey}>
-                        <div>
-                            {continuous && <button onClick={props.onReplay}><Replay/>Replay opening</button>}
-                            <button onClick={props.onRestart}><Replay/>Start over at cover</button>
-                            <span>{continuous ? "Both clear your marks" : "Clears your marks"}</span>
-                        </div>
+                        <button onClick={props.onReplay}><Replay/>{continuous ? "Replay opening" : "Reset to cover"}</button>
                         <span>{visit.inspected.length} / {layers.length} inspected</span>
                     </div>
                     <button className={s.edition} onClick={() => onPanel("Your print")}>
-                        Your print <span>{marks(visit).filter(Boolean).length} / 3 marks</span><Arrow/>
+                        Your print <span>{marks(visit).filter(Boolean).length} / 3 marks</span><Arrow diagonal/>
                     </button>
+                    <nav className={s.shortcuts} aria-label="Portfolio shortcuts">
+                        <button onClick={explore}>Work <Arrow diagonal/></button>
+                        <button onClick={finish}>Contact <Arrow diagonal/></button>
+                    </nav>
                     <div className={s.options}>
                         <button onClick={() => change({ ...visit, guide: !visit.guide })} aria-pressed={visit.guide}>
-                            Pin <span>{visit.guide ? "On" : "Off"}</span>
+                            Pin <span>{visit.guide ? "Visible" : "Minimized"}</span>
                         </button>
                         <button onClick={() => change({ ...visit, narration: !visit.narration })} aria-pressed={visit.narration}>
-                            Pin captions <span>{visit.narration ? "On" : "Off"}</span>
+                            Narration <span>{visit.narration ? "On" : "Off"}</span>
                         </button>
                         <button onClick={() => change({ ...visit, motion: !reduced })} aria-pressed={reduced}>
                             Reduce motion <span>{reduced ? "On" : "Off"}</span>
@@ -141,7 +140,7 @@ export function Inspector(props: Props) {
                         {layers.map((layer, i) => (
                             <div key={layer.title}>
                                 <button onClick={() => props.onInspect(i)} aria-label={"Inspect " + layer.title + " · " + layer.tool}>
-                                    Inspect {layer.title} <span>{layer.tool} <Arrow/></span>
+                                    {layer.title} <span>{layer.tool} <Arrow diagonal/></span>
                                 </button>
                                 <p>{layer.description}</p>
                             </div>
@@ -149,22 +148,22 @@ export function Inspector(props: Props) {
                     </section>
                     <section>
                         <h3>Tools</h3>
-                        <button onClick={() => { onClose(); props.seek(tools); }}>Trace a search <Arrow/></button>
+                        <button onClick={() => { onClose(); props.seek(tools); }}>Trace a search <Arrow diagonal/></button>
                         <p>{search.slice(0,3).map(item => item.title + " / " + item.partner).join(" · ")}</p>
                     </section>
                     <section>
                         <h3>Work</h3>
                         <ul>{work.map(item => <li key={item.title}>{item.title}</li>)}</ul>
-                        <button onClick={explore}>Explore Work <Arrow/></button>
+                        <button onClick={explore}>Explore Work <Arrow diagonal/></button>
                     </section>
                     <section>
                         <h3>Play</h3>
-                        <button onClick={() => { onClose(); props.seek(play); }}>Line up the inks <Arrow/></button>
+                        <button onClick={() => { onClose(); props.seek(play); }}>Line up the inks <Arrow diagonal/></button>
                     </section>
                     <section>
                         <h3>Contact</h3>
                         <Addresses/>
-                        <button onClick={finish}>Go to Contact <Arrow/></button>
+                        <button onClick={finish}>Go to Contact <Arrow diagonal/></button>
                     </section>
                 </div>}
             </div>

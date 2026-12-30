@@ -12,6 +12,7 @@
     height: 100dvh;
     max-width: none;
     overscroll-behavior: contain;
+    scroll-padding-top: 48px;
     box-shadow: 10px 0 60px #08050433;
 }
 .sheet::backdrop { background: #120c0860; }
@@ -51,7 +52,7 @@
     z-index: 1;
     background-color: var(--sheet);
 }
-.topLine button:last-child span { font: 1.6rem/1 var(--sans); }
+.topLine button:last-child span { font: 1.6rem/1 Arial,sans-serif; }
 .heading {
     padding: clamp(18px, 3.3dvh, 48px) 0;
     align-items: end;
@@ -202,27 +203,4 @@
 @media (max-width: 350px) {
     .proofNumber span { display: none; }
     .proofActions button { gap: .3em; font-size: .93rem; }
-}
-
-.sheet { scroll-padding-top: 48px; }
-.sheet .journey span { font-size: var(--control); }
-.sheet :is(.proof,.quick) :is(p,li), .sheet .sources a { font-size: var(--body); line-height: 1.55; letter-spacing: normal; }
-.sheet .proofActions { justify-content: flex-end; }
-.sheet :is(.chapters,.quick,.edition) svg[width="40"] { width: 1.5em; }
-.engineering summary {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-.engineering summary::-webkit-details-marker { display: none; }
-.engineering summary::after { content: "+"; color: var(--red); font: 1.4rem var(--mono); }
-.engineering[open] summary::after { content: "−"; }
-.sheet .journey { gap: 1em; }
-.sheet .journey > span { text-align: right; }
-.sheet .sources a { text-decoration-thickness: 1px; }
-.sheet .topLine { margin-bottom: 1px; }
-@media (max-width: 400px) {
-    .sheet .quick button span { gap: .35em; }
-    .sheet .quick button { font-size: var(--body); }
 }

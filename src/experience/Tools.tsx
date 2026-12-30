@@ -1,7 +1,6 @@
-import { Key } from "./Key";
 import { useState } from "react";
 import { layers, matches, search, terms } from "../data/content";
-import { Arrow, Draft, Replay } from "./Icons";
+import { Arrow, Draft, Ticks } from "./Icons";
 import s from "./Tools.module.css";
 
 type Props = {
@@ -11,9 +10,12 @@ type Props = {
     edition: () => void;
     active: boolean;
     reduced: boolean;
+    back: () => void;
+    index: () => void;
+    narrate: boolean;
 };
 
-export function Tools({ step, select, found, edition, active, reduced }: Props) {
+export function Tools({ step, select, found, edition, active, reduced, back, index, narrate }: Props) {
     const [detail, setDetail] = useState(false);
     const [term, setTerm] = useState<typeof terms[number]>(terms[0]);
     const results = matches(term);
@@ -28,6 +30,10 @@ export function Tools({ step, select, found, edition, active, reduced }: Props) 
     return (
         <section className={s.tools} data-motion="unit axis-x axis-y dial-scale station plan trace copy-in" aria-labelledby="tools-title" inert={!active && !reduced}
             data-found={hiddenPin} data-station={station} data-step={step}>
+            {reduced && <header>
+                <button onClick={index}><Ticks/>03 / Tools</button>
+                <button onClick={index}>Index +</button>
+            </header>}
             <div className={s.drawing} aria-hidden>
                 <Draft/>
             </div>
@@ -50,17 +56,18 @@ export function Tools({ step, select, found, edition, active, reduced }: Props) 
                         </select>
                     </label>
                     {hiddenPin ? <button className={s.discovery} aria-haspopup="dialog" onClick={edition}>
-                        View Pin on print
+                        Pin found <Arrow diagonal/>
                     </button> : <output aria-label="Search example">{step === 3 ? results.join(", ") || "No matches" :
                         step === 2 ? results.length + (results.length === 1 ? " match" : " matches") :
-                        step === 1 ? "query = “" + term + "”" : "In-browser demo"}</output>}
+                        step === 1 ? "query = “" + term + "”" : "Local example"}</output>}
                 </div>
-                <Key className={s.detail} aria-pressed={detail} onClick={() => setDetail(!detail)}>
+                <button className={s.detail} aria-pressed={detail} onClick={() => setDetail(!detail)}>
                     <span aria-hidden>{detail ? "−" : "+"}</span>
-                    {detail ? "Show " + tool.title + " explanation" : step === 2 ? "Compare MongoDB" : "How " + tool.partner + " helps"}
-                </Key>
+                    {detail ? "Back to " + tool.title : (step === 2 ? "Compare " : "With ") + tool.partner}
+                </button>
                 <div className={s.actions}>
-                    <Key primary onClick={() => go((step+1)%search.length)}>{tool.next}{step === 3 ? <Replay/> : <Arrow/>}</Key>
+                    <button onClick={() => go((step+1)%search.length)}>{tool.next}<Arrow/></button>
+                    <button onClick={back}>Anatomy <Arrow back/></button>
                 </div>
             </div>
             <div className={s.labels} role="group" aria-label="Choose a tool">
@@ -72,6 +79,7 @@ export function Tools({ step, select, found, edition, active, reduced }: Props) 
                     </button>
                 ))}
             </div>
+            {reduced && narrate && <p className={s.pinNote}><i>Pin</i> / “{tool.note}”</p>}
         </section>
     );
 }

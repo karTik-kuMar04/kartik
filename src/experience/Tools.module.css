@@ -78,10 +78,10 @@
 }
 .actions button { display: flex; align-items: center; gap: .65em; }
 .actions button:first-child { text-decoration: underline; text-underline-offset: .34em; }
-.actions { justify-content: flex-end; }
+.actions button:last-child { font-size: .875em; flex-direction: row-reverse; }
 .actions svg { width: 1.55em; transition: transform var(--response); }
 .actions button:hover svg { transform: translateX(.2em); }
-
+.actions button:last-child:hover svg { transform: translateX(-.2em); }
 .labels {
     position: absolute;
     left: var(--dial-x);
@@ -102,7 +102,7 @@
 .labels button:first-of-type { top: calc(-1 * var(--step)); transform: translateY(calc(-50% - var(--travel))); }
 .labels button:last-child { top: var(--step); transform: translateY(calc(-50% + var(--travel))); }
 .labels span, .labels b { display: block; }
-.labels b { font: clamp(1.2rem,2vw,2.65rem)/1.35 var(--sans); letter-spacing: -.04em; }
+.labels b { font: clamp(1.2rem,2vw,2.65rem)/1.35 Arial,sans-serif; letter-spacing: -.04em; }
 .labels button::before {
     content: "";
     position: absolute;
@@ -127,9 +127,7 @@
     background: #ff5136;
     box-shadow: 0 0 0 2px var(--cream), 0 0 0 6px #ff563c59;
 }
-.labels b { text-decoration: underline 1px; text-underline-offset: .22em; }
-.labels button[aria-pressed=true] b { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
-.labels button:hover b { text-underline-offset: .32em; }
+.labels button[aria-pressed=true] b, .labels button:hover b { text-decoration: underline; text-underline-offset: .2em; }
 :global([data-reduced=true]) .tools {
     transform: translateY(200%);
     --copy-in: 0px !important;
@@ -262,13 +260,3 @@
 }
 :global([data-reduced=false]) .tools[data-found=true] .drawing svg { animation: turn .78s cubic-bezier(.18,.74,.24,1); }
 @keyframes turn { from { rotate: -90deg; } }
-
-.tools.tools { --label: var(--control); }
-.tools .notes p { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
-.tools .pinNote { font: var(--quote); }
-@media (max-aspect-ratio: 93/100) {
-    .notes .sample { margin-top: .4svh; }
-    .notes .legend { margin: 1.4svh 0 .65svh; padding-top: .8svh; }
-    .notes .actions { margin: 0; }
-}
-.notes .sample select, .notes .detail { min-height: 44px; }

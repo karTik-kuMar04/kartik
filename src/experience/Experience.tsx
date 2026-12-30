@@ -1,6 +1,5 @@
 "use client";
 
-import { Key } from "./Key";
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { layers, search, work } from "../data/content";
 import { Arrow, cursors, Leader, Shadow, Ticks } from "./Icons";
@@ -47,10 +46,6 @@ export function Experience() {
     const reduced = visit.motion ?? system ?? false;
     const open = chapter === anatomy;
     const current = reduced ? cover : chapter;
-    const stops = chapters.filter(item => continuous || item !== release);
-    const position = stops.indexOf(chapter);
-    const previous = stops[position-1];
-    const next = stops[position+1];
     const active = layers[layer];
     const seek = (to: Chapter) => stage.current?.seek(to);
     const plate = (project+print.round)%work.length;
@@ -131,20 +126,23 @@ export function Experience() {
                 <div aria-hidden className={s.still} data-still=""/>
                 <canvas className={s.canvas} data-motion="lift" aria-hidden />
                 <div aria-hidden className={s.stamp} data-motion="stamp"><i>Work</i></div>
-                <header className={s.header} data-theme={chapter.id}>
+                <header className={s.header}>
                     <button onClick={() => show("Index")} aria-haspopup="dialog"
-                        aria-label={"Open chapter index, " + chapter.number + " " + chapter.title} className={s.chapter}>
-                        <Ticks/>{chapter.number} / {chapter.title}
+                        aria-label={"Open chapter index, " + current.number + " " + current.title} className={s.chapter}>
+                        <Ticks/>{current.number} / {current.title}
                     </button>
-                    <span className={s.signature}>Kartik Kumar  /  Full Stack Developer</span>
+                    <span className={s.signature} data-motion="inside">{current === anatomy && "Kartik Kumar  /  Full Stack Developer"}</span>
                     {!panel && <SoundButton sound={sound}/>}
+                    <button className={s.mobileIndex} onClick={() => show("Index")} aria-haspopup="dialog">Index +</button>
                 </header>
 
                 <section className={s.cover} data-motion="cover exit" inert={current !== cover} aria-labelledby="name">
                     <p className={s.role}>Full Stack Developer</p>
                     <h1 id="name" tabIndex={-1}>Kartik<br/><i>Kumar</i></h1>
                     <div className={s.pull}>
-                        <Key primary onClick={() => seek(anatomy)}>Pull the pin <Arrow/></Key>
+                        <button className={s.action} onClick={() => seek(anatomy)}>
+                            <Arrow /><span>Pull the pin</span>
+                        </button>
                         <span className={s.hint}>Or scroll to open</span>
                     </div>
                 </section>
@@ -159,10 +157,14 @@ export function Experience() {
                     <span className={s.leader} data-motion="leader" aria-hidden><span>Pin</span><Leader /></span>
                 </button>
                 {current === release && (
-                    <Key primary data-continue="" className={s.resume} onClick={() => seek(anatomy)}>
+                    <button data-continue="" className={s.resume} onClick={() => seek(anatomy)}>
                         Open layers <Arrow/>
-                    </Key>
+                    </button>
                 )}
+                {reduced && <div className={s.readingHeader}>
+                    <span className={s.chapter}><Ticks/>02 / Anatomy</span>
+                    <button onClick={() => show("Index")} aria-haspopup="dialog" aria-label="Anatomy settings">Index +</button>
+                </div>}
                 <div className={s.plates} data-motion="inside" inert={!open && !reduced} role="group" aria-label="Inspect a layer">
                     {layers.map(({title}, i) =>
                         <button key={title} data-part={i} data-seen={inspected.includes(i)}
@@ -178,43 +180,47 @@ export function Experience() {
                         <p>{active.description}</p>
                         <div className={s.tool}><span>0{layer+1} </span>{active.title} / {active.tool}
                             {inspected.length === layers.length &&
-                                <Key aria-haspopup="dialog" onClick={edition}>Your print</Key>}
+                                <button aria-haspopup="dialog" onClick={edition}>Your print <Arrow diagonal/></button>}
                         </div>
                     </div>
                     <div className={s.destinations}>
-                        <Key onClick={() => seek(cover)}><Arrow back/> Reassemble</Key>
-                        <Key primary onClick={() => seek(tools)}>Trace a search <Arrow/></Key>
+                        <button className={s.action} onClick={() => seek(tools)}><span>Trace a search</span><Arrow/></button>
+                        <button className={s.rewind} onClick={() => seek(cover)}><Arrow back/>Reassemble</button>
                     </div>
                 </section>
                 <Tools key={run} step={step} select={value => { if (value !== step) sound.play("tick"); setStep(value); }}
                     found={() => { sound.play("glass"); store.update({ ...visit, pinFound: true }); }} edition={edition} active={current === tools} reduced={reduced}
-                />
-                <Work selected={project} select={chooseProject} active={chapter === exhibition} reduced={reduced}
-                    inspect={() => show("Proof")}/>
-                <Play sound={sound} key={"play"+run} plate={plate} spacing={spacing[plate]} print={print} update={adjustPrint}
-                    edition={edition} active={chapter === play} reduced={reduced}/>
-                <Contact edition={edition} night={night} active={chapter === contact} print={print} reduced={reduced}
+                    back={() => seek(anatomy)} index={() => show("Index")} narrate={guide && narration}/>
+
+                <Work selected={project} select={chooseProject} active={current === exhibition} reduced={reduced}
+                    index={() => show("Index")} back={() => seek(tools)} play={() => seek(play)} inspect={() => show("Proof")}
+                    narrate={guide && narration}/>
+                <Play sound={sound} key={"play"+run} plate={plate} spacing={spacing[plate]} print={print} update={adjustPrint} edition={edition} active={current === play}
+                    reduced={reduced} narrate={guide && narration} index={() => show("Index")} back={() => seek(exhibition)}
+                    finish={() => seek(contact)}/>
+                <Contact edition={edition} night={night} active={current === contact} print={print} reduced={reduced}
+                    index={() => show("Index")} back={() => seek(play)}
+                    replay={() => { sound.play("turn"); resetProgress(); stage.current?.restart(); }}
                     beginning={() => stage.current?.seek(cover,true)}/>
-                <footer className={s.footer} data-theme={chapter.id} data-motion="cover inside plan proof play period">
+                <footer className={s.footer} data-motion="cover inside plan proof play period">
                     <nav aria-label="Quick access">
-                        {previous ? <button onClick={() => seek(previous)}><Arrow back/>{previous.title}</button> : <span/>}
-                        {next ? <button onClick={() => seek(next)}>{next.title}<Arrow/></button> : <span/>}
-                        {[exhibition, contact].map(item =>
-                            <button key={item.id} className={s.shortcut} data-adjacent={item === previous || item === next}
-                                aria-current={item === chapter ? "location" : undefined} onClick={() => seek(item)}>
-                                {item.title}
-                            </button>
-                        )}
-                        <button className={s.menu} onClick={() => show("Index")} aria-haspopup="dialog">Index +</button>
+                        {current === exhibition && <button onClick={() => seek(play)}>Play <Arrow diagonal/></button>}
+                        {current === exhibition ?
+                            <button onClick={() => seek(tools)}><Arrow back/> Tools</button> :
+                            <button onClick={() => seek(exhibition)}>Work <Arrow diagonal /></button>}
+                        {current === contact ?
+                            <button onClick={() => seek(play)}><Arrow back/> Play</button> :
+                            <button onClick={() => seek(contact)}>Contact <Arrow diagonal /></button>}
+                        <button className={s.wideIndex} onClick={() => show("Index")} aria-haspopup="dialog">Index +</button>
+                        <button className={s.guideSwitch} aria-pressed={guide} onClick={() => store.update({ ...visit, guide: !guide })}>
+                            Pin {guide ? "on" : "off"}
+                        </button>
                     </nav>
-                    <button className={s.guideSwitch} aria-pressed={guide} onClick={() => store.update({ ...visit, guide: !guide })}>
-                        Pin {guide ? "on" : "off"}
-                    </button>
                     {guide && narration && <p className={s.note}>
                         <i>Pin &nbsp; / &nbsp;</i>
-                        {chapter === contact ? <span>{night ? "“A little light after dark.”" : "“I’m the full stop.”"}</span> :
-                        chapter === play ? <span>“{guidance(print)}”</span> : chapter === exhibition ? <span>“Slide a die or choose a title.”</span> : chapter === tools ? <span key={step}>“{search[step].note}”</span> : open ? <span key={layer}>“{complete ? "One click, all three layers." : active.note}”</span>
-                        : chapter === release ? <span>“See the red seam?”</span> : <>
+                        {current === contact ? <span>{night ? "“A little light after dark.”" : "“I’m the full stop.”"}</span> :
+                        current === play ? <span>“{guidance(print)}”</span> : current === exhibition ? <span>“Slide a die or choose a title.”</span> : current === tools ? <span key={step}>“{search[step].note}”</span> : open || reduced ? <span key={layer}>“{complete ? "One click, all three layers." : active.note}”</span>
+                        : current === release ? <span>“See the red seam?”</span> : <>
                             <span className={s.invite}>“A little to the left.”</span>
                             <span className={s.letGo}>“That’s it. Let go.”</span>
                         </>}
@@ -228,12 +234,6 @@ export function Experience() {
                         seek(play);
                     }} chapter={chapter} continuous={continuous} reduced={reduced}
                     visit={visit} change={store.update} onClose={() => setPanel(null)} onPanel={show} seek={seek}
-                    onRestart={() => {
-                        setPanel(null);
-                        sound.play("turn");
-                        resetProgress();
-                        stage.current?.restart();
-                    }}
                     onReplay={() => {
                         setPanel(null);
                         resetProgress();

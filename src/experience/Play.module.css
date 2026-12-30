@@ -116,7 +116,7 @@
     white-space: nowrap;
 }
 .description {
-    font: clamp(1rem,1.48vw,1.56rem)/1.37 var(--sans);
+    font: clamp(1rem,1.48vw,1.56rem)/1.37 Arial,sans-serif;
     letter-spacing: -.02em;
     max-width: 23em;
     min-height: 1.37em;
@@ -254,7 +254,7 @@
 }
 @media (max-aspect-ratio: 93/100) {
     .play footer { gap: 1em; }
-    .play footer p { font: 1rem/1.35 var(--sans); text-align: right; text-transform: none; letter-spacing: -.025em; }
+    .play footer p { font: 1rem/1.35 Arial,sans-serif; text-align: right; text-transform: none; letter-spacing: -.025em; }
 }
 
 @media (max-width: 560px) {
@@ -340,26 +340,3 @@
     box-shadow: 0 2px 1px #b49777, 6px 9px 12px #05040285;
 }
 :global([data-quality=low]) .lens > svg:nth-child(2) { filter: none; }
-
-.play .description { font: var(--body)/1.55 var(--sans); letter-spacing: normal; }
-.play .magnify { font-size: max(12px, 1.25vw); }
-.magnify::before {
-    content: "Inspect ink";
-    position: absolute;
-    right: 115%;
-    color: var(--ink);
-    background: var(--paper);
-    padding: .2em .45em;
-    font: var(--control) var(--mono);
-    white-space: nowrap;
-    text-transform: uppercase;
-}
-.loupe[aria-pressed=true] .lens::after {
-    content: "Tap again to close";
-    position: absolute;
-    bottom: 14%;
-    color: var(--cream);
-    background: var(--ink);
-    font: .75rem var(--mono);
-    padding: 3px 5px;
-}

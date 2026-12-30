@@ -1,7 +1,6 @@
-import { Key } from "./Key";
 import { memo, useRef, useState, type CSSProperties } from "react";
-import { Arrow, PrintArtwork, Replay } from "./Icons";
-import { axes, limit, registered, type Adjustment, type Axis, type Print } from "./registration";
+import { Arrow, PrintArtwork, Replay, Ticks } from "./Icons";
+import { axes, guidance, limit, registered, type Adjustment, type Axis, type Print } from "./registration";
 import type { Sound } from "./sound";
 import { Loupe } from "./Loupe";
 import s from "./Play.module.css";
@@ -15,12 +14,16 @@ type Props = {
     edition: () => void;
     active: boolean;
     reduced: boolean;
+    narrate: boolean;
+    index: () => void;
+    back: () => void;
+    finish: () => void;
 };
 
 const Artwork = memo(PrintArtwork);
 const label = { horizontal: "Cyan", vertical: "Red" };
 
-export function Play({ sound, print, update, plate, spacing, edition, active, reduced }: Props) {
+export function Play({ sound, print, update, plate, spacing, edition, active, reduced, narrate, index, back, finish }: Props) {
     // Preview a continuous drag. A pass through zero only locks on release.
     const [preview, setPreview] = useState<{ axis: Axis; value: number } | null>(null);
     const dragging = useRef<Axis | null>(null);
@@ -49,6 +52,10 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
                     cancel();
                 }
             }}>
+            {reduced && <header>
+                <button onClick={index}><Ticks/>05 / Play</button>
+                <button onClick={index}>Index +</button>
+            </header>}
             <div className={s.paper}>
                 <Artwork project={plate} spacing={spacing}/>
                 {(active || reduced) && <Loupe engage={() => sound.play("glass")} key={print.round} reduced={reduced}/>}
@@ -58,10 +65,10 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
                 <span className={s.pin} data-down={!print.horizontal} data-right={!print.vertical}/>
             </div>
             <div className={s.console}>
-                <p className={s.eyebrow}>Print lab  /  {done ? "Proof ready" : "About 15 sec"}</p>
+                <p className={s.eyebrow}>Print lab  /  {done ? "Proof ready" : "15 sec"}</p>
                 <h2 id="play-title" tabIndex={-1}>{done ? <>In <i>register.</i></> : <>Line it <i>up.</i></>}</h2>
                 <p className={s.description} role="status">
-                    {done ? (print.skipped ? "Proof ready. Align by hand to earn the mark." : "Two inks, one crisp K.") :
+                    {done ? "Two inks, one crisp K." :
                         print.horizontal === 0 ? "Cyan locked. Center red." :
                         print.vertical === 0 ? "Red locked. Center cyan." :
                         "Slide both inks to zero."}
@@ -106,15 +113,17 @@ export function Play({ sound, print, update, plate, spacing, edition, active, re
                     })}
                 </div>
                 <div className={s.actions}>
-                    {done ? <>
-                        <Key onClick={() => update({ type: "restart" })}><Replay/>Play again</Key>
-                        <Key primary aria-haspopup="dialog" onClick={edition}>Your print</Key>
-                    </> : <>
-                        <Key onClick={() => update({ type: "restart" })}>Shuffle pattern</Key>
-                        <Key onClick={() => update({ type: "skip" })}>Skip to proof <Arrow/></Key>
-                    </>}
+                    <button onClick={() => update({ type: done ? "restart" : "skip" })}>
+                        {done ? <Replay/> : <Arrow/>}<span>{done ? "Play again" : "Skip to proof"}</span>
+                    </button>
+                    {done ? <button aria-haspopup="dialog" onClick={edition}>Your print <Arrow diagonal/></button> : <button onClick={() => update({ type: "restart" })}>Shuffle</button>}
                 </div>
             </div>
+            {reduced && <footer>
+                <button onClick={back}><Arrow back/> Work</button>
+                {narrate && <p>{guidance(print)}</p>}
+                <button onClick={finish}>Contact <Arrow diagonal/></button>
+            </footer>}
         </section>
     );
 }

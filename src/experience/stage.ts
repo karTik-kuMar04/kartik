@@ -440,6 +440,15 @@ export function mountStage(track: HTMLElement, initial: Settings,
         css.setProperty("--relief", String(segment(p,4.55,4.64)));
         css.setProperty("--sign", String(segment(p,4.61,4.9)));
         css.setProperty("--period", String(segment(p,4.8,4.97)));
+        // Faded text must leave both pointer hit testing and the tab order.
+        state("controlsHidden", !staticPose && (
+            (chapter === anatomy && p >= 1.34) ||
+            (chapter === tools && (p <= 1.56 || p >= 2.24)) ||
+            (chapter === exhibition && proof === 0) ||
+            (chapter === play && (p <= 3.76 || p >= 4.15)) ||
+            (chapter === contact && p <= 4.61)
+        ));
+        state("periodHidden", !staticPose && p <= 4.80);
         const paper = rig.paper;
         css.setProperty("--proof-x",paper.left+"px");
         css.setProperty("--proof-y",paper.top+"px");
