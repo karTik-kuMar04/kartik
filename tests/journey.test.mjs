@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-    anatomy, chapters, chapterAt, cover, destination, initialVisit, inspect, readVisit, release, replay
+    anatomy, chapters, chapterAt, cover, destination, initialVisit, inspect, touchLanding, readVisit, release, replay
 } from "../src/experience/journey.ts";
 
 test("each chapter can be reached from either direction and by its own anchor", () => {
@@ -38,4 +38,18 @@ test("missing, damaged and obsolete session values safely reset", () => {
         JSON.stringify({ ...initialVisit, inspected: [3] })]) {
         assert.equal(readVisit(stored, 3), initialVisit);
     }
+});
+
+test("swipes ending in a fade resolve to a readable chapter in either direction", () => {
+    for (const start of [1, 2, 3, 4]) {
+        assert.equal(touchLanding(start, start + .469)?.progress, start + 1);
+        assert.equal(touchLanding(start + 1, start + .531)?.progress, start);
+    }
+    assert.equal(touchLanding(0, .38), release);
+    assert.equal(touchLanding(4, 4.30)?.progress, 5);
+    assert.equal(touchLanding(5, 4.70)?.progress, 4);
+    assert.equal(touchLanding(2, 2.02), undefined);
+    assert.equal(touchLanding(3, 4.98), undefined);
+    assert.equal(touchLanding(3, 3.12)?.progress, 3);
+    assert.equal(touchLanding(1, 3.82)?.progress, 4);
 });

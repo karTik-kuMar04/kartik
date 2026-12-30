@@ -2,7 +2,7 @@ import { Matrix3 } from "three/src/math/Matrix3.js";
 import { quality, qualityMonitor, startingTier } from "./quality";
 import { decodeDie } from "./model";
 import { makeDie } from "./build";
-import type { Pose } from "./pose";
+import { mounts, type Pose } from "./pose";
 import { vertex, fragment } from "./studio";
 
 export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSignal) {
@@ -73,7 +73,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, signal: AbortSig
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         gl.enable(gl.CULL_FACE);
-        const die = makeDie();
+        const die = makeDie(mounts);
         // Group once by geometry and finish. The two dark washers per mount
         // form the largest batch (10 instances). Reuse matrix storage on every draw.
         const groups = new Map<number, typeof die.parts>();

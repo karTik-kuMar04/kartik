@@ -422,8 +422,9 @@ export function mountStage(track: HTMLElement, initial: Settings,
         const stamp = r.portrait ? segment(p,2.29,2.4)*(1-segment(p,2.61,2.75))
             : segment(p,2.34,2.43)*(1-segment(p,2.54,2.65));
         css.setProperty("--stamp", String(stamp));
+        // On wide screens the returning pin crosses the proof button's column.
         const proof = r.portrait ? segment(p,2.77,2.86)*(1-segment(p,3.08,3.14))
-            : segment(p,2.72,2.94)*(1-segment(p,3.02,3.16));
+            : segment(p,2.85,2.97)*(1-segment(p,3.02,3.16));
         css.setProperty("--proof", String(proof));
         css.setProperty("--table", String(segment(p,3.08,3.44)));
         css.setProperty("--feed", String(segment(p,3.15,3.53)));

@@ -1,11 +1,12 @@
 import { Object3D as Group } from "three/src/core/Object3D.js";
-import { mounts, type Pose } from "./pose";
+import type { Pose } from "./pose";
 
 // Matches the buffer order in scripts/geometry.mjs.
 const [rod, washer, cap, socket, ring, collar, handle, lip, stem, gasket] = [3,4,5,6,7,8,9,10,11,12];
 const [red, dark, metal, inset] = [1,2,3,4];
+const stemStart = .93, stemLength = .54;
 
-export function makeDie() {
+export function makeDie(mounts: number[][]) {
     const root = new Group();
     const parts: { mesh: Group, geometry: number, kind: number, fine: boolean }[] = [];
     function fit(parent: Group, geometry: number, kind: number, x: number, y: number, z: number) {
@@ -42,8 +43,12 @@ export function makeDie() {
     root.add(pin);
     fit(pin,handle,red,.47,0,0).rotation.z = -Math.PI/2;
     fit(pin,lip,red,0,0,0).rotation.y = Math.PI/2;
-    fit(pin,stem,metal,1.2,0,0).rotation.z = -Math.PI/2;
-    const seal = fit(plates[2],gasket,inset,-1.512,-.016,-.024);
+    const pinShaft = fit(pin,stem,metal,0,0,0);
+    pinShaft.rotation.z = -Math.PI/2;
+    const [rodX, rodY] = mounts[2];
+    const slider = fit(root,collar,metal,rodX,rodY,0);
+    slider.rotation.x = Math.PI/2;
+    const seal = fit(plates[2],gasket,inset,-1.512,0,0);
     seal.rotation.y = Math.PI/2;
 
     return {
@@ -62,11 +67,22 @@ export function makeDie() {
                 shaft.position.z = (end+start)*.5;
                 shaft.scale.y = end-start;
             }
-            seal.position.y = -.016+r.print*(1.43+.016);
-            seal.position.z = -.024*(1-r.print);
+            seal.position.y = r.sealY;
+            seal.position.z = r.sealZ/plates[2].scale.z;
             seal.scale.setScalar(1-.2*r.print);
-            pin.scale.set(1-.35*r.print,1-.21*r.print,1-.21*r.print);
+            // A tucked handle must stop at the socket so the red grip
+            // doesn't poke through the face of a plate as it passes.
+            const grip = r.onRod ? Math.min(1,(seal.position.x-r.pin[0])/stemStart) : 1-.35*r.print;
+            pin.scale.set(grip,1-.21*r.print,1-.21*r.print);
             pin.position.set(r.pin[0],r.pin[1],r.pin[2]);
+            // Keep the stem seated in the handle while its other end slides
+            // on the rod. The narrower shaft fits inside the thin red plate.
+            const length = r.onRod ? (rodX-r.pin[0])/grip-stemStart : stemLength;
+            const radiusScale = r.onRod ? .58 : 1;
+            pinShaft.position.x = stemStart+length/2;
+            pinShaft.scale.set(radiusScale,length/stemLength,radiusScale);
+            slider.position.z = r.pin[2];
+            slider.visible = r.onRod;
             // Pin has left the shaft to register the sheet for the last press.
             pin.visible = seal.visible = !r.finalPress;
             root.updateMatrixWorld();

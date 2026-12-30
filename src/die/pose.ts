@@ -20,7 +20,7 @@ export const silhouette = [
 ];
 export const mounts = [[-1.08, 1.65], [1.06, 1.68], [-.47, .01], [-1.08, -1.65], [1.15, -1.69]];
 export const pinEnd = -2.24;
-export const pinZ = -.20;
+const workTurn = 2.49;
 export type Point = {x: number; y: number};
 export type SceneInput = {
     width: number; height: number; progress: number; pull: number;
@@ -66,6 +66,7 @@ export function poseBuffer(width: number, height: number) {
         result: {
             x: 0, y: 0, scale: 0, ax: 0, ay: 0, az: 0,
             z: [0,0,0], slide: [0,0,0], pin: [0,0,0], dies: [1,0,0],
+            sealY: 0, sealZ: 0, onRod: false,
             spread: 0, turn: 0, portrait: false, withdraw: 0, print: 0, finalPress: false
         }
     };
@@ -101,11 +102,10 @@ export function pose(input: SceneInput, buffer = poseBuffer(input.width,input.he
         dies[i] = input.dies?.[i] ?? Number(i===0);
     }
     pin[0] = pinEnd-(portrait ? .39 : .705)*withdraw;
-    pin[1] = -.016;
-    pin[2] = z[2]+pinZ+.176+slide[2];
     // Rotate the whole jig onto the drafting table. The same rods and
     // cap stay in view, and Pin can travel along the newly vertical axis.
     const bench = segment(p, 1.09, 1.93);
+    const station = input.station ?? 0;
     if (bench > 0) {
         const lift = Math.sin(Math.PI*bench);
         const target = portrait ? Math.min(.119*w,.052*h) : Math.min(.092*w,.103*h);
@@ -117,19 +117,20 @@ export function pose(input: SceneInput, buffer = poseBuffer(input.width,input.he
         az = mix(az,.358,bench);
         z[0] = mix(z[0],2.38,bench);
         z[2] = -z[0];
-        const station = input.station ?? 0;
         for (let i=0;i<3;i++) {
             slide[i] = mix(slide[i],.18*Math.max(0,1-Math.abs(i-station)),bench);
         }
-        pin[0] -= bench*(portrait ? .14 : .47) + lift*(portrait ? .12 : .36);
-        pin[2] = mix(pin[2], (1-station)*z[0]+.18,segment(p,1.25,1.97));
+        // Tuck the handle farther in for the lower stations as they turn
+        // toward the left edge of a phone.
+        const reach = portrait ? .04-.27*station : .36;
+        pin[0] -= bench*(portrait ? .12 : .47) + lift*reach;
     }
     const print = segment(p,2.54,2.68);
     if (p > 2) {
         // Follow the red plate until its face fills the lens. The change
         // of finish and compression of the shaft take place behind it.
-        const enter = segment(p,2,2.49);
-        const exit = segment(p,2.49,3);
+        const enter = segment(p,2,workTurn);
+        const exit = segment(p,workTurn,3);
         const rack = segment(p,2.52,2.94);
         const macro = Math.min(.37*w,.62*h);
         const size = portrait ? Math.min(.53*w,.3*h) : macro;
@@ -142,9 +143,8 @@ export function pose(input: SceneInput, buffer = poseBuffer(input.width,input.he
             z[i] = mix(z[i],(1-i)*.46,rack);
             slide[i] = mix(slide[i],-.125*dies[2-i],rack);
         }
-        pin[0] = mix(pin[0],-2.07,rack);
-        pin[1] = mix(pin[1],1.43,rack);
-        pin[2] = mix(pin[2],z[2]+slide[2],rack);
+        // Extend the handle as the socket clears the Work title.
+        pin[0] = mix(pin[0],mix(-1.61,-2.07,segment(p,2.82,2.98)),print);
         result.x = result.y = 0;
         result.ax = ax;
         result.ay = ay;
@@ -180,6 +180,14 @@ export function pose(input: SceneInput, buffer = poseBuffer(input.width,input.he
         x = paper.left-.21*scale+w*(.65*(1-approach)+.15*lift);
         y = paper.top-h*(.32*(1-approach)+1.14*lift);
     }
+    // Use the finished plate positions. Pin rides the center rod to Tools
+    // and returns to the rear socket behind the full-frame red plate.
+    const travel = p < workTurn ? segment(p,1.25,1.97) : 0;
+    result.onRod = travel > 0;
+    result.sealY = mix(-.016,1.43,print);
+    result.sealZ = -.024*(1-print);
+    pin[1] = mix(result.sealY,mounts[2][1],travel);
+    pin[2] = mix(z[2]+slide[2]+result.sealZ,(1-station)*z[0]+.18,travel);
     result.x = x;
     result.y = y;
     result.scale = scale;
