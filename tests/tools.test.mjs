@@ -7,7 +7,7 @@ import { matches, terms } from "../src/data/content.ts";
 test("the search example filters the supplied tool names, including no match", () => {
     assert.deepEqual(terms.map(matches), [
         ["JavaScript", "Java"], ["JavaScript", "TypeScript"], ["PostgreSQL"],
-        ["Next.js", "Node.js", "Express.js"], []
+        ["Next.js", "Node.js", "NestJS", "Express.js"], []
     ]);
 });
 

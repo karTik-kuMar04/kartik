@@ -70,12 +70,14 @@ export function Tools({ step, select, found, edition, active, reduced, back, ind
                     <button onClick={back}>Anatomy <Arrow back/></button>
                 </div>
             </div>
-            <div className={s.labels} role="group" aria-label="Choose a tool">
+            <div className={s.labels} role="group" aria-label="Choose a search layer">
                 <div className={s.route} aria-hidden><div/></div>
-                {layers.map(({ tool, title }, i) => (
-                    <button key={tool} onClick={() => go(i)} aria-pressed={station === i} data-tool={i}>
-                        <span><small>0{i+1} / </small>{title}</span>
-                        <b>{tool}</b>
+                {layers.map(({ stack, title }, i) => (
+                    <button key={title} onClick={() => go(i)} aria-pressed={station === i} data-tool={i}>
+                        <span className={s.layer}><small>0{i+1} / </small>{title}</span>
+                        <span className={s.stack}>
+                            {stack.map(name => <span key={name}>{name}</span>)}
+                        </span>
                     </button>
                 ))}
             </div>

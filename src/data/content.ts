@@ -1,16 +1,19 @@
 export const layers = [
     {
         title: "Interface", tool: "React",
+        stack: ["React", "Next.js", "React Native"],
         description: "A click starts here. I’m interested in how an interface responds while the rest of the system catches up.",
         note: "The part you can touch."
     },
     {
         title: "Server", tool: "Node.js",
+        stack: ["Node.js", "NestJS", "Spring Boot"],
         description: "I like tracing a request from the first click to the last database read.",
         note: "There’s a lot under one click."
     },
     {
         title: "Data", tool: "PostgreSQL",
+        stack: ["PostgreSQL", "MongoDB"],
         description: "A query finds the records a request needs. I like working out how to make that search smaller.",
         note: "Now follow it back."
     }
@@ -74,7 +77,7 @@ export const contacts = [
 export const search = [
     {
         title: "React", partner: "TypeScript", step: "Input", next: "Send to Node.js",
-        copy: "Pick a term to search my toolkit. I’ll trace it from this React field to the database and back.",
+        copy: "Pick a term to search my toolkit. In this example, I’ll trace it from a React field to the database and back.",
         detail: "I’d use TypeScript to catch a missing name before a result gets to the screen.",
         note: "One word can match twice."
     },
@@ -100,8 +103,8 @@ export const search = [
 
 export const terms = ["java", "script", "sql", "js", "pin"] as const;
 const toolkit = [
-    "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Express.js",
-    "C++", "Python", "Java", "PostgreSQL", "MongoDB", "Docker", "Git"
+    "JavaScript", "TypeScript", ...layers.flatMap(layer => layer.stack), "Express.js",
+    "C++", "Python", "Java", "Docker", "Git"
 ];
 export function matches(term: typeof terms[number]) {
     return toolkit.filter(tool => tool.toLowerCase().includes(term));
