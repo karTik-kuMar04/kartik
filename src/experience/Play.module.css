@@ -326,6 +326,16 @@
 }
 :global([data-reduced=false]:is([data-lifted=false],[data-finishing=true],[data-moving=true])) .loupe { visibility: hidden; }
 
+/* Composite grain directly on low. The light tile needs less opacity on
+   the dark table than on the stock. Keep the printed inks multiplying. */
+:global([data-quality=low]) .play::before {
+    mix-blend-mode: normal;
+    opacity: .018;
+}
+:global([data-quality=low]) .paper::after {
+    mix-blend-mode: normal;
+    opacity: .09;
+}
 :global([data-quality=low]) .paper::before {
     box-shadow: 0 2px 1px #b49777, 6px 9px 12px #05040285;
 }

@@ -220,5 +220,8 @@
     filter: none;
     background: repeating-linear-gradient(39deg, transparent 0 2%, #45240a44 7%, #60351800 13% 14%);
 }
-:global([data-quality=low]) .contact::after { opacity: .26; }
+:global([data-quality=low]) .contact::after {
+    mix-blend-mode: normal;
+    opacity: .09;
+}
 :global([data-quality=low]) .contact .relief { transition: none; }
