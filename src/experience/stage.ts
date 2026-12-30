@@ -45,7 +45,7 @@ export function mountStage(track: HTMLElement, initial: Settings,
     const shadow = stage.querySelector<SVGElement>("[data-shadow]")!;
     const pupil = stage.querySelector<HTMLElement>("[data-pupil]")!;
     const still = stage.querySelector<HTMLElement>("[data-still]")!;
-    const css = motionStyles(stage);
+    let css = motionStyles(stage);
     const listeners = new AbortController();
     const { signal } = listeners;
     let options = initial;
@@ -695,6 +695,10 @@ export function mountStage(track: HTMLElement, initial: Settings,
     else void boot();
     return {
         seek, replay, restart, cancel,
+        refreshScenes() {
+            css = motionStyles(stage);
+            invalidate();
+        },
         update(settings: Settings) {
             const resume = options.reduced && !settings.reduced;
             if (options.reduced !== settings.reduced) renderer?.monitor.reset();

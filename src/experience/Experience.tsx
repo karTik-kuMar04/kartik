@@ -99,6 +99,11 @@ export function Experience() {
         stage.current = control;
         return () => { control.destroy(); stage.current = null; };
     }, [store,sound]);
+    // Replay remounts Tools and Play with new keys. Bind their new nodes
+    // after React commits them, without recreating the stage or GL context.
+    useEffect(() => {
+        if (run) stage.current?.refreshScenes();
+    }, [run]);
     useEffect(() => {
         if (system === null) return;
         stage.current?.update({ reduced, layer, guide, station, project });

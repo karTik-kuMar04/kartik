@@ -53,6 +53,15 @@ async function profile(browser, width, height) {
         const percentile = q => Number(frames[Math.ceil(frames.length * q) - 1].toFixed(1));
         console.log(width, run, { frames: frames.length, median: percentile(.5), p95: percentile(.95), max: percentile(1) });
     }
+    await page.getByRole("button", { name: "Replay experience" }).click();
+    await page.waitForTimeout(950);
+    for (const [stop, selector, property] of [[2, "#tools-title", "--plan"], [4, "#play-title", "--table"]]) {
+        await page.evaluate(position => scrollTo(0, position * (document.documentElement.scrollHeight-innerHeight)/5), stop);
+        await page.waitForFunction(([selector, property]) => {
+            const scene = document.querySelector(selector)?.closest("section");
+            return scene && !scene.inert && scene.style.getPropertyValue(property) === "1";
+        }, [selector, property], { timeout: 3000 });
+    }
     await page.close();
     assert.deepEqual(errors, []);
 }
